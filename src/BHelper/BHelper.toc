@@ -19,6 +19,8 @@ core\pet.lua
 core\target.lua
 core\icons.lua
 
+core\namespaces.lua
+
 modules\deathknight.lua
 modules\druid.lua
 modules\hunter.lua

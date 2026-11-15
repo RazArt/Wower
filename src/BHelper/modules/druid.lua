@@ -119,11 +119,17 @@ function BHelper.modules.druid.default:execute()
     end
 
     if (player:is_burst() and (not self.burst_cooldown)) then
-        local item = player:item_name(INVSLOT_TRINKET1)
-        if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then keybinds:show_item(item) end
+        if (player:aura(50334) > 0) then
+            local item = player:item_name(INVSLOT_TRINKET1)
+            if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then
+                keybinds:show_item(item)
+            end
 
-        local item = player:item_name(INVSLOT_TRINKET2)
-        if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then keybinds:show_item(item) end
+            local item = player:item_name(INVSLOT_TRINKET2)
+            if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then
+                keybinds:show_item(item)
+            end
+        end
 
         if ((player:form('Облик лютого медведя')) and (player:can_cast('Берсерк'))) then
             return keybinds:show_spell('Берсерк')
@@ -278,8 +284,6 @@ end
 function BHelper.modules.druid.default:UI_ERROR_MESSAGE(message)
     if (message == SPELL_FAILED_NOT_BEHIND) then
         self.behind_of_target = false
-        timers:create(0.5, function()
-            self.behind_of_target = true
-        end, 'behind_of_target')
+        timers:create(0.5, function() self.behind_of_target = true end, 'behind_of_target')
     end
 end

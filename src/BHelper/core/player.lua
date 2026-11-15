@@ -30,61 +30,35 @@ function BHelper.player:class()
     return player._class
 end
 
-function BHelper.player:spec()
-    return (GetActiveTalentGroup()) or 1
-end
+function BHelper.player:spec() return (GetActiveTalentGroup()) or 1 end
 
-function BHelper.player:level()
-    return (UnitLevel('player')) or 1
-end
+function BHelper.player:level() return (UnitLevel('player')) or 1 end
 
-function BHelper.player:alive()
-    return (not UnitIsDeadOrGhost('player')) and true or false
-end
+function BHelper.player:alive() return (not UnitIsDeadOrGhost('player')) and true or false end
 
-function BHelper.player:on_combat()
-    return (UnitAffectingCombat('player')) and true or false
-end
+function BHelper.player:on_combat() return (UnitAffectingCombat('player')) and true or false end
 
-function BHelper.player:moving()
-    return (GetUnitSpeed('player') > 0) and true or false
-end
+function BHelper.player:moving() return (GetUnitSpeed('player') > 0) and true or false end
 
-function BHelper.player:has_control()
-    return (HasFullControl()) and true or false
-end
+function BHelper.player:has_control() return (HasFullControl()) and true or false end
 
-function BHelper.player:health()
-    return UnitHealth('player') or 0
-end
+function BHelper.player:health() return UnitHealth('player') or 0 end
 
-function BHelper.player:mana()
-    return UnitMana('player') or 0
-end
+function BHelper.player:mana() return UnitMana('player') or 0 end
 
-function BHelper.player:health_max()
-    return UnitHealthMax('player') or 0
-end
+function BHelper.player:health_max() return UnitHealthMax('player') or 0 end
 
-function BHelper.player:mana_max()
-    return UnitManaMax('player') or 0
-end
+function BHelper.player:mana_max() return UnitManaMax('player') or 0 end
 
-function BHelper.player:health_on_percent()
-    return player:health() / player:health_max() * 100
-end
+function BHelper.player:health_on_percent() return player:health() / player:health_max() * 100 end
 
-function BHelper.player:mana_on_percent()
-    return player:mana() / player:mana_max() * 100
-end
+function BHelper.player:mana_on_percent() return player:mana() / player:mana_max() * 100 end
 
-function BHelper.player:power()
-    return UnitPower('player') or 0
-end
+function BHelper.player:power() return UnitPower('player') or 0 end
 
-function BHelper.player:power_max()
-    return UnitPowerMax('player') or 0
-end
+function BHelper.player:power_max() return UnitPowerMax('player') or 0 end
+
+function BHelper.player:has_combo_points(count) return (GetComboPoints('player', 'target') >= count) end
 
 function BHelper.player:form(required_form)
     required_form = ((required_form) and (type(required_form) == 'string')) and required_form:lower() or ''
@@ -96,10 +70,6 @@ function BHelper.player:form(required_form)
     player_form = (player_form) and player_form:lower() or ''
 
     return (required_form == player_form)
-end
-
-function BHelper.player:has_combo_points(count)
-    return (GetComboPoints('player', 'target') >= count)
 end
 
 function BHelper.player:can_target_attack()
@@ -126,17 +96,11 @@ function BHelper.player:can_target_attack()
     return true
 end
 
-function BHelper.player:aura(aura, cast_by_player)
-    return auras:get('player', aura, cast_by_player)
-end
+function BHelper.player:aura(aura, cast_by_player) return auras:get('player', aura, cast_by_player) end
 
-function BHelper.player:aura_count(aura, cast_by_player)
-    return select(2, auras:get('player', aura, cast_by_player))
-end
+function BHelper.player:aura_count(aura, cast_by_player) return select(2, auras:get('player', aura, cast_by_player)) end
 
-function BHelper.player:know_spell(spellname)
-    return (GetSpellInfo(spellname)) and true or false
-end
+function BHelper.player:know_spell(spellname) return (GetSpellInfo(spellname)) and true or false end
 
 function BHelper.player:can_cast(spellname, melee_only, check_time)
     if (not player:alive()) then return false end
@@ -176,9 +140,7 @@ function BHelper.player:can_cast_on_point(spellname, check_time)
     return true
 end
 
-function BHelper.player:spell_is_targeting()
-    return (SpellIsTargeting()) and true or false
-end
+function BHelper.player:spell_is_targeting() return (SpellIsTargeting()) and true or false end
 
 function BHelper.player:check_spell_range(spellname, unit_id)
     unit_id = unit_id or 'target'
@@ -196,9 +158,7 @@ melee_spells['rogue'] = 'Коварный удар'
 melee_spells['shaman'] = ''
 melee_spells['warlock'] = ''
 melee_spells['warrior'] = 'Раскол брони'
-function BHelper.player:check_melee_range()
-    return player:check_spell_range(melee_spells[player:class()])
-end
+function BHelper.player:check_melee_range() return player:check_spell_range(melee_spells[player:class()]) end
 
 function BHelper.player:spell_casttime(spellname)
     local castTime = select(7, GetSpellInfo(spellname))
@@ -231,9 +191,7 @@ function BHelper.player:can_use_item(item)
     return true
 end
 
-function BHelper.player:item_count(item)
-    return GetItemCount(item)
-end
+function BHelper.player:item_count(item) return GetItemCount(item) end
 
 function BHelper.player:item_name(slot)
     -- INVSLOT_AMMO
@@ -268,17 +226,11 @@ function BHelper.player:check_item_cooldown(item)
     return (start + duration - GetTime() - 0.2 > 0) and true or false
 end
 
-function BHelper.player:is_equipped_item(item)
-    return (IsEquippedItem(item)) and true or false
-end
+function BHelper.player:is_equipped_item(item) return (IsEquippedItem(item)) and true or false end
 
-function BHelper.player:is_equipped_type(type)
-    return (IsEquippedItemType(type)) and true or false
-end
+function BHelper.player:is_equipped_type(type) return (IsEquippedItemType(type)) and true or false end
 
-function BHelper.player:equip_set(equip_name)
-    return UseEquipmentSet(equip_name)
-end
+function BHelper.player:equip_set(equip_name) return UseEquipmentSet(equip_name) end
 
 function BHelper.player:has_safety_threat(limit)
     limit = limit or 85
@@ -305,17 +257,11 @@ function BHelper.player:has_heroism_buff()
     return ((player:aura('Героизм') > 0) or (player:aura('Жажда крови') > 0)) and true or false
 end
 
-function BHelper.player:is_burst()
-    return ((player:has_heroism_buff()) or (target:is_boss())) and true or false
-end
+function BHelper.player:is_burst() return ((player:has_heroism_buff()) or (target:is_boss())) and true or false end
 
-function BHelper.player:is_mounted()
-    return IsMounted()
-end
+function BHelper.player:is_mounted() return IsMounted() end
 
-function BHelper.player:location_is_icc()
-    return (GetCurrentMapAreaID() == 605) and true or false
-end
+function BHelper.player:location_is_icc() return (GetCurrentMapAreaID() == 605) and true or false end
 
 function BHelper.player:in_party_or_raid()
     return ((GetNumPartyMembers() > 0) or (GetNumRaidMembers() > 0)) and true or false

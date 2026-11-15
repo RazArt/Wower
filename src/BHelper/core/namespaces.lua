@@ -1,0 +1,7 @@
+BHelper.core:namespace_init()
+BHelper.keybinds:namespace_init()
+BHelper.pet:namespace_init()
+BHelper.player:namespace_init()
+BHelper.target:namespace_init()
+BHelper.timers:namespace_init()
+BHelper.threat:namespace_init()

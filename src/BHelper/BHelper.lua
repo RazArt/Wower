@@ -1,9 +1,7 @@
 BHelper = {}
 
 local event_frame = CreateFrame('Frame')
-event_frame:SetScript('OnEvent', function(_, event, ...)
-    BHelper[event](BHelper, ...)
-end)
+event_frame:SetScript('OnEvent', function(_, event, ...) BHelper[event](BHelper, ...) end)
 
 event_frame:RegisterEvent('PLAYER_LOGIN')
 event_frame:RegisterEvent('ACTIVE_TALENT_GROUP_CHANGED')
@@ -16,67 +14,32 @@ event_frame:RegisterEvent('PLAYER_EQUIPMENT_CHANGED')
 event_frame:RegisterEvent('UNIT_INVENTORY_CHANGED')
 
 function BHelper:PLAYER_LOGIN()
-    BHelper.core:namespace_init()
-    BHelper.keybinds:namespace_init()
-    BHelper.pet:namespace_init()
-    BHelper.player:namespace_init()
-    BHelper.target:namespace_init()
-    BHelper.threat:namespace_init()
-
     BHelper.core:reload()
 
-    BHelper.timers:create(0.5, function()
-        BHelper.threat:update()
-    end, 'threat_update', true)
-
-    BHelper.timers:create(BHelper.core:get_update_time(), function()
-        BHelper.core:execute()
-    end, 'main_execute', true)
+    BHelper.timers:create(0.5, function() BHelper.threat:update() end, 'threat_update', true)
+    BHelper.timers:create(BHelper.core:get_update_time(), function() BHelper.core:execute() end, 'main_execute', true)
 end
 
-function BHelper:SPELLS_CHANGED()
-    self.timers:create(1, function()
-        BHelper.keybinds:bind_spells()
-    end, 'spells_update')
-end
+function BHelper:SPELLS_CHANGED() self.timers:create(1, function() BHelper.keybinds:bind_spells() end, 'spells_update') end
 
-function BHelper:UPDATE_MACROS()
-    self.timers:create(1, function()
-        BHelper.keybinds:bind_macros()
-    end, 'macros_update')
-end
+function BHelper:UPDATE_MACROS() self.timers:create(1, function() BHelper.keybinds:bind_macros() end, 'macros_update') end
 
 function BHelper:PLAYER_EQUIPMENT_CHANGED()
-    self.timers:create(1, function()
-        BHelper.keybinds:bind_items()
-    end, 'items_update')
+    self.timers:create(1, function() BHelper.keybinds:bind_items() end, 'items_update')
 end
 
 function BHelper:UNIT_INVENTORY_CHANGED(unit_id)
     if (unit_id ~= 'player') then return false end
-
-    self.timers:create(1, function()
-        BHelper.keybinds:bind_items()
-    end, 'items_update')
+    self.timers:create(1, function() BHelper.keybinds:bind_items() end, 'items_update')
 end
 
-function BHelper:ACTIVE_TALENT_GROUP_CHANGED()
-    self.timers:create(1, function()
-        self.core:reload()
-    end, 'reload')
-end
+function BHelper:ACTIVE_TALENT_GROUP_CHANGED() self.timers:create(1, function() self.core:reload() end, 'reload') end
 
-function BHelper:PLAYER_CONTROL_LOST()
-    BHelper.core._cooldown = true
-end
+function BHelper:PLAYER_CONTROL_LOST() BHelper.core._cooldown = true end
 
-function BHelper:PLAYER_CONTROL_GAINED()
-    BHelper.core._cooldown = false
-end
+function BHelper:PLAYER_CONTROL_GAINED() BHelper.core._cooldown = false end
 
-function BHelper:PLAYER_TARGET_CHANGED()
-    BHelper.target._name = (UnitName('target')) or ''
-end
+function BHelper:PLAYER_TARGET_CHANGED() BHelper.target._name = (UnitName('target')) or '' end
 
 function BHelper:commands(msg)
     msg = msg .. '\n'
@@ -113,12 +76,4 @@ function BHelper:commands(msg)
 end
 
 SLASH_BHELPER1, SLASH_BHELPER2 = '/bhelper', '/bh'
-SlashCmdList['BHELPER'] = function(message)
-    BHelper:commands(message)
-end
-
--- function BHelper:init()
---     self.vars = {}
---     self.vars._player = {}
--- end
--- BHelper:init()
+SlashCmdList['BHELPER'] = function(message) BHelper:commands(message) end

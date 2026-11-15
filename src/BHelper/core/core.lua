@@ -42,9 +42,7 @@ end
 
 function BHelper.core:start()
     core.profile:get().burst_cooldown = true
-    timers:create(2, function()
-        core.profile:get().burst_cooldown = false
-    end, 'burst_cooldown')
+    timers:create(2, function() core.profile:get().burst_cooldown = false end, 'burst_cooldown')
 
     execution = true
     if (core.profile:get().start) then core.profile:get():start() end
@@ -59,9 +57,7 @@ end
 
 function BHelper.core:reload()
     if (core:combat()) then
-        timers:create(1, function()
-            core:reload()
-        end, 'reload')
+        timers:create(1, function() core:reload() end, 'reload')
         return false
     end
 
@@ -99,6 +95,8 @@ function BHelper.core:reload()
     if (not profile.settings.type) then profile.settings.type = 'battle' end
     if ((profile.settings.type == 'battle') and (not profile.vars.silence)) then profile.vars.silence = false end
     if (profile.settings.usable_equip) then player:equip_set(profile.settings.usable_equip) end
+
+    if (not profile.vars.pet_control) then profile.vars.pet_control = true end
 end
 
 function BHelper.core:execute()
@@ -152,30 +150,18 @@ end
 
 function BHelper.core:add_cooldown(count)
     cooldown = true
-    timers:create(count, function()
-        cooldown = false
-    end, 'cooldown')
+    timers:create(count, function() cooldown = false end, 'cooldown')
 end
 
-function BHelper.core:execution()
-    return execution
-end
+function BHelper.core:execution() return execution end
 
-function BHelper.core:cooldown()
-    return cooldown
-end
+function BHelper.core:cooldown() return cooldown end
 
-function BHelper.core:combat()
-    return (UnitAffectingCombat('player')) and true or false
-end
+function BHelper.core:combat() return (UnitAffectingCombat('player')) and true or false end
 
-function BHelper.core:get_update_time()
-    return update_time
-end
+function BHelper.core:get_update_time() return update_time end
 
-function BHelper.core:print(...)
-    if (debug) then print('\124cffff00ffBHelper\124r', '->', ...) end
-end
+function BHelper.core:print(...) if (debug) then print('\124cffff00ffBHelper\124r', '->', ...) end end
 
 function BHelper.core.module:get()
     if (module) then return module end
@@ -231,9 +217,7 @@ function BHelper.core.profile:exist(name)
     return false
 end
 
-function BHelper.core.action:get()
-    return action
-end
+function BHelper.core.action:get() return action end
 
 function BHelper.core.action:set(name)
     name = (name) and name:lower() or 'default'
@@ -299,7 +283,7 @@ function BHelper.core:macros()
     end
 
     if (GetRealmName() == 'Isengard Tirion x2') then
-        macros:create('Воскрешение', '/s .i massrevive', 'spell_yorsahj_bloodboil_blue')
+        macros:create('Воскрешение', '/s .i massrevive', 'spell_yorsahj_bloodboil_black')
         keybinds:place_macro('Воскрешение', 56)
 
         macros:create('Магазин', '/s .i v', 'spell_yorsahj_bloodboil_blue')

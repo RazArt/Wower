@@ -25,13 +25,12 @@ local function get_bind_string(key, modifier)
     if (modifier == 4) then return 'CTRL-' .. key end
     if (modifier == 5) then return 'CTRL-SHIFT-' .. key end
     if (modifier == 6) then return 'SHIFT-' .. key end
+    if (modifier == 7) then return 'ALT-CTRL-SHIFT-' .. key end
 end
 
 local function bind(group, name, key)
     if (core:combat()) then
-        timers:create(1, function()
-            bind(group, name, key)
-        end, 'bind')
+        timers:create(1, function() bind(group, name, key) end)
         return false
     end
 
@@ -46,19 +45,15 @@ local function bind(group, name, key)
             SetOverrideBinding(base_frame, true, binds[i].bind_string, command)
             binds[i].group = group
             binds[i].name = name
-            -- print(i, binds[i].bind_string, group .. ' ' .. name)
             return true
         end
     end
-    keybinds:rebind()
     return false
 end
 
 local function place(group, name, slot)
     if (core:combat()) then
-        timers:create(1, function()
-            place(group, name, slot)
-        end, 'place')
+        timers:create(1, function() place(group, name, slot) end)
         return false
     end
 
@@ -78,9 +73,7 @@ local function show(num, r, g, b)
     base_frame.frame[num].texture:SetTexture((r or 0) / 255, (g or 0) / 255, (b or 0) / 255)
     base_frame.frame[num]:Show()
 
-    timers:create(core:get_update_time(), function()
-        base_frame.frame[num]:Hide()
-    end, 'keybinds_hide_' .. num)
+    timers:create(core:get_update_time(), function() base_frame.frame[num]:Hide() end, 'keybinds_hide_' .. num)
     return true
 end
 
@@ -106,6 +99,7 @@ function BHelper.keybinds:rebind()
     keybinds:bind_items()
 end
 
+function BHelper.keybinds:bind_spell(name, key) return bind('spell', name, key) end
 function BHelper.keybinds:bind_spells()
     for _, spellbook in pairs({BOOKTYPE_SPELL, BOOKTYPE_PET}) do
         for i = 1, 255 do
@@ -117,10 +111,7 @@ function BHelper.keybinds:bind_spells()
     end
 end
 
-function BHelper.keybinds:bind_spell(name, key)
-    return bind('spell', name, key)
-end
-
+function BHelper.keybinds:bind_macro(name, key) return bind('macro', name, key) end
 function BHelper.keybinds:bind_macros()
     for i = 54, 1, -1 do
         local name = GetMacroInfo(i)
@@ -128,72 +119,47 @@ function BHelper.keybinds:bind_macros()
     end
 end
 
-function BHelper.keybinds:bind_macro(name, key)
-    return bind('macro', name, key)
-end
-
+function BHelper.keybinds:bind_item(name, key) return bind('item', name, key) end
 function BHelper.keybinds:bind_items()
     for i = 1, 20 do
-        local item = GetInventoryItemLink('player', i)
-        if ((item) and (GetItemSpell(item))) then
-            local name = GetItemInfo(item)
+        local item_id = GetInventoryItemID('player', i)
+        if ((item_id) and (GetItemSpell(item_id))) then
+            local name = GetItemInfo(item_id)
             bind('item', name)
         end
     end
     for bag = 0, 4 do
         for i = 1, GetContainerNumSlots(bag) do
-            local item = GetContainerItemLink(bag, i)
-            if ((item) and (GetItemSpell(item))) then
-                local name = GetItemInfo(item)
+            local item_id = GetContainerItemID(bag, i)
+            if ((item_id) and (GetItemSpell(item_id))) then
+                local name = GetItemInfo(item_id)
                 bind('item', name)
             end
         end
     end
 end
 
-function BHelper.keybinds:bind_item(name, key)
-    return bind('item', name, key)
-end
+function BHelper.keybinds:place_spell(name, slot) return place('spell', name, slot) end
 
-function BHelper.keybinds:place_spell(name, slot)
-    return place('spell', name, slot)
-end
+function BHelper.keybinds:place_macro(name, slot) return place('macro', name, slot) end
 
-function BHelper.keybinds:place_macro(name, slot)
-    return place('macro', name, slot)
-end
+function BHelper.keybinds:place_item(name, slot) return place('item', name, slot) end
 
-function BHelper.keybinds:place_item(name, slot)
-    return place('item', name, slot)
-end
+function BHelper.keybinds:show_pet(can_attack) return show(1, 56, can_attack) end
 
-function BHelper.keybinds:show_pet(can_attack)
-    return show(1, 56, can_attack)
-end
+function BHelper.keybinds:show_click() return show(2, 56) end
 
-function BHelper.keybinds:show_click()
-    return show(2, 56)
-end
+function BHelper.keybinds:show_spell(name) return show_bind(3, 'spell', name) end
 
-function BHelper.keybinds:show_spell(name)
-    return show_bind(3, 'spell', name)
-end
+function BHelper.keybinds:show_macro(name) return show_bind(3, 'macro', name) end
 
-function BHelper.keybinds:show_macro(name)
-    return show_bind(3, 'macro', name)
-end
+function BHelper.keybinds:show_item(name) return show_bind(3, 'item', name) end
 
-function BHelper.keybinds:show_item(name)
-    return show_bind(3, 'item', name)
-end
+function BHelper.keybinds:show_attack(name) return show_bind(4, 'spell', name) end
 
-function BHelper.keybinds:show_attack(name)
-    return show_bind(4, 'spell', name)
-end
+function BHelper.keybinds:show_help(name) return show_bind(5, 'spell', name) end
 
-function BHelper.keybinds:show_help(name)
-    return show_bind(5, 'spell', name)
-end
+function BHelper.keybinds:show_help_macro(name) return show_bind(5, 'macro', name) end
 
 local function init()
     local count = 1
@@ -229,20 +195,19 @@ local function init()
         ['F10'] = 121,
         ['F11'] = 122,
         ['F12'] = 123,
-        [';'] = 186,
-        ['='] = 187,
-        [','] = 188,
-        ['-'] = 189,
-        ['.'] = 190,
-        ['/'] = 191,
-        ['`'] = 192,
-        ['['] = 219,
-        ['\\'] = 220,
-        [']'] = 221,
-        ['\''] = 222
+        ['INSERT'] = 45,
+        ['DELETE'] = 46,
+        ['HOME'] = 36,
+        ['END'] = 35,
+        ['PAGEUP'] = 33,
+        ['PAGEDOWN'] = 34,
+        ['LEFT'] = 37,
+        ['UP'] = 38,
+        ['DOWN'] = 40,
+        ['RIGHT'] = 39
     }
     for key, code in pairs(keys) do
-        for m = 1, 6 do
+        for m = 1, 7 do
             binds[count] = {}
             binds[count].key = code
             binds[count].modifier = m

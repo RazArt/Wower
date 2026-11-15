@@ -14,14 +14,14 @@ local module = BHelper.modules.deathknight
 local vars = nil
 
 local cooldown = {}
-local multiple_attack = false
-local unholy = false
-local frost = false
+local multiple_attack = nil
+local unholy = nil
+local frost = nil
 local runes = {}
 for i = 1, 6 do runes[i] = {} end
 runes.count = {}
 runes.ready_count = {}
-runes.all_cooldown = false
+runes.all_cooldown = nil
 
 local function udpate()
     frost = player:know_spell('Ледяной удар')
@@ -46,14 +46,13 @@ local function udpate()
     end
 
     diseases = ((target:aura('Озноб', true) > 0) and (target:aura('Кровавая чума', true) > 0))
+
 end
 
-function BHelper.modules.deathknight:init()
-    udpate()
-end
+function BHelper.modules.deathknight:init() udpate() end
 
 function BHelper.modules.deathknight:macros()
-    macros:create('Кровоотвод', '#showtooltip\n/cancelaura Кровоотвод\n/cast Кровоотвод')
+    macros:create('Кровоотвод', '#showtooltip\n/cancelaura Кровоотвод')
     macros:create('Антимагический панцирь',
                   '#showtooltip\n/cancelaura Антимагический панцирь\n/cast Антимагический панцирь')
     macros:create('Смертельный союз',
@@ -63,7 +62,7 @@ end
 function BHelper.modules.deathknight:execute()
     udpate()
 
-    if (player:can_cast('Рунический удар')) then keybinds:show_attack('Рунический удар') end
+    keybinds:show_attack('Рунический удар')
 
     if (player:health_on_percent() < 20) then
         if ((player:power() >= 40) and (player:can_cast('Воскрешение мертвых'))) then
@@ -144,6 +143,20 @@ end
 function BHelper.modules.deathknight.default:rotation()
     if ((player:aura('Власть крови') == 0) and (player:aura('Власть льда') == 0) and
         (player:can_cast('Власть льда'))) then return keybinds:show_spell('Власть льда') end
+
+    if (player:aura('Жнец душ') > 0) then
+        if (player:can_cast('Кровь вампира')) then
+            return keybinds:show_spell('Кровь вампира')
+        end
+        if (player:can_cast('Антимагический панцирь')) then
+            return keybinds:show_spell('Антимагический панцирь')
+        end
+        -- if ((player:aura('Кровь вампира') == 0) and
+        --     (player:aura('Антимагический панцирь') == 0) and
+        --     (player:can_cast('Незыблемость льда'))) then
+        --     return keybinds:show_spell('Незыблемость льда')
+        -- end
+    end
 
     if ((not multiple_attack) and ((not player:has_stable_threat()) or (self.opener))) then
         if ((target:is_boss()) and (player:spell_cooldown('Ледяное прикосновение') > 3)) then
@@ -245,14 +258,10 @@ end
 
 function BHelper.modules.deathknight.default:start()
     if (target:is_boss()) then self.opener = true end
-    timers:create(20, function()
-        self.opener = false
-    end, 'opener')
+    timers:create(20, function() self.opener = false end, 'opener')
 end
 
-function BHelper.modules.deathknight.default:stop()
-    self.opener = false
-end
+function BHelper.modules.deathknight.default:stop() self.opener = false end
 
 function BHelper.modules.deathknight.damage:init()
     vars = self.vars
@@ -260,9 +269,12 @@ function BHelper.modules.deathknight.damage:init()
     if (frost) then self.settings.usable_equip = 'DPS' end
     if (unholy) then self.settings.usable_equip = 'DPS Unh' end
 
-    if (not vars.pet_control) then vars.pet_control = true end
-
     self:register_event('UNIT_SPELLCAST_SUCCEEDED')
+end
+
+function BHelper.modules.deathknight.damage:macros()
+    macros:create('Несокрушимая броня',
+                  '#showtooltip\n/cast Кровоотвод\n/cast Несокрушимая броня')
 end
 
 function BHelper.modules.deathknight.damage:put()
@@ -307,6 +319,51 @@ function BHelper.modules.deathknight.damage:put()
     if (unholy) then put_macro('PetControl', 41) end
 end
 
+local can_use_blood = nil
+local can_use_obliterate = nil
+local can_use_rp = nil
+
+function BHelper.modules.deathknight.damage:execute()
+    can_use_blood = false
+    can_use_obliterate = false
+    can_use_rp = false
+
+    if ((target:aura('Озноб', true) > 1.6) and (target:aura('Кровавая чума', true) > 1.6)) then
+        if ((runes[1].cooldown == 0) and (runes[2].cooldown == 0)) then can_use_blood = true end
+        if (((runes[1].cooldown > 0) and (runes[2].cooldown == 0)) or
+            ((runes[1].cooldown == 0) and (runes[2].cooldown > 0))) then
+            local cooldown = (runes[1].cooldown > 0) and runes[1].cooldown or runes[2].cooldown
+            cooldown = cooldown + 0.2
+            if ((target:aura('Озноб', true) > cooldown) and
+                (target:aura('Кровавая чума', true) > cooldown)) then can_use_blood = true end
+        end
+
+        if ((runes.ready_count[2] > 0) and (runes.ready_count[3] > 0)) then can_use_obliterate = true end
+        if (((runes.ready_count[2] > 0) or (runes.ready_count[3] > 0)) and (runes.ready_count[4] > 0) and
+            (can_use_blood)) then can_use_obliterate = true end
+        if ((runes.ready_count[4] == 2) and (target:aura('Озноб', true) > 10.2) and
+            (target:aura('Кровавая чума', true) > 10.2)) then can_use_obliterate = true end
+
+        local blood_min_cooldown = 0
+        if (runes[1].type == runes[2].type) then
+            blood_min_cooldown = (runes[1].cooldown < runes[2].cooldown) and runes[1].cooldown or runes[2].cooldown
+        end
+        if ((runes.count[4] == 1) and (runes[1].type == 4)) then blood_min_cooldown = runes[1].cooldown end
+        if ((runes.count[4] == 1) and (runes[2].type == 4)) then blood_min_cooldown = runes[2].cooldown end
+        local unholy_min_cooldown = (runes[3].cooldown < runes[4].cooldown) and runes[3].cooldown or runes[4].cooldown
+        local frost_min_cooldown = (runes[5].cooldown < runes[6].cooldown) and runes[5].cooldown or runes[6].cooldown
+
+        can_use_rp = true
+        if ((unholy_min_cooldown < 1.5) and (frost_min_cooldown < 1.5)) then can_use_rp = false end
+        if (runes.count[4] > 0) then
+            if ((blood_min_cooldown < 1.5) and (unholy_min_cooldown < 1.5)) then can_use_rp = false end
+            if ((blood_min_cooldown < 1.5) and (frost_min_cooldown < 1.5)) then can_use_rp = false end
+        else
+            if (blood_min_cooldown < 1.6) then can_use_rp = false end
+        end
+    end
+end
+
 function BHelper.modules.deathknight.damage:rotation_single()
     multiple_attack = false
     return self:rotation()
@@ -321,7 +378,20 @@ function BHelper.modules.deathknight.damage:rotation()
     if ((player:aura('Власть крови') == 0) and (player:aura('Власть льда') == 0) and
         (player:can_cast('Власть крови'))) then return keybinds:show_spell('Власть крови') end
 
-    if ((player:is_burst()) and (not self.burst_cooldown)) then
+    if ((runes.count[1] == 2) and (player:can_cast('Кровоотвод'))) then
+        return keybinds:show_spell('Кровоотвод')
+    end
+    if ((player:aura('Кровоотвод') > 0) and (player:can_cast('Несокрушимая броня'))) then
+        return keybinds:show_spell('Несокрушимая броня')
+    end
+    if ((player:aura('Кровоотвод') > 0) and (player:can_cast('Костяной щит'))) then
+        return keybinds:show_spell('Костяной щит')
+    end
+
+    if (player:is_burst()) then
+        local item = player:item_name(INVSLOT_HAND)
+        if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then keybinds:show_item(item) end
+
         local item = player:item_name(INVSLOT_TRINKET1)
         if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then keybinds:show_item(item) end
 
@@ -330,30 +400,6 @@ function BHelper.modules.deathknight.damage:rotation()
 
         if ((runes.all_cooldown) and (player:can_cast('Усиление рунического оружия'))) then
             return keybinds:show_spell('Усиление рунического оружия')
-        end
-
-        if ((runes[1].cooldown > 0) and (runes[2].cooldown > 0) and (player:aura('Кровоотвод', true) > 0)) then
-            return keybinds:show_macro('Кровоотвод')
-        end
-
-        if ((runes[1].cooldown > 0) and (runes[2].cooldown > 0) and (player:can_cast('Кровоотвод'))) then
-            return keybinds:show_spell('Кровоотвод')
-        end
-
-        if (player:can_cast('Несокрушимая броня')) then
-            return keybinds:show_spell('Несокрушимая броня')
-        end
-
-        if (player:can_cast('Костяной щит')) then
-            return keybinds:show_spell('Костяной щит')
-        end
-
-        if (player:can_cast('Воскрешение мертвых')) then
-            return keybinds:show_spell('Воскрешение мертвых')
-        end
-
-        if (player:can_cast('Призыв горгульи')) then
-            return keybinds:show_spell('Призыв горгульи')
         end
 
         if (player:can_cast('Берсерк(Расовая)')) then
@@ -365,15 +411,6 @@ function BHelper.modules.deathknight.damage:rotation()
         end
     end
 
-    if ((player:aura('Морозная дымка', true) > 0) and (player:can_cast('Воющий ветер', true))) then
-        return keybinds:show_spell('Воющий ветер')
-    end
-
-    if ((player:aura('Машина для убийств', true) > 0) and
-        (player:can_cast_on_enemy('Ледяной удар'))) then
-        return keybinds:show_spell('Ледяной удар')
-    end
-
     if ((target:aura('Озноб', true) == 0) and
         (player:can_cast_on_enemy('Ледяное прикосновение'))) then
         return keybinds:show_spell('Ледяное прикосновение')
@@ -383,34 +420,71 @@ function BHelper.modules.deathknight.damage:rotation()
         return keybinds:show_spell('Удар чумы')
     end
 
-    if ((multiple_attack) and (diseases)) then
-        if ((not cooldown.pestilence) and (player:can_cast_on_enemy('Мор'))) then
-            return keybinds:show_spell('Мор')
+    if ((multiple_attack) and (diseases) and (not cooldown.pestilence) and (player:can_cast_on_enemy('Мор'))) then
+        if (player:aura('Кровоотвод') > 0) then return keybinds:show_macro('Кровоотвод') end
+        return keybinds:show_spell('Мор')
+    end
+
+    if (can_use_obliterate) then
+        if ((multiple_attack) and (player:can_cast_on_enemy('Воющий ветер'))) then
+            return keybinds:show_spell('Воющий ветер')
+        end
+        if (player:can_cast_on_enemy('Уничтожение')) then
+            return keybinds:show_spell('Уничтожение')
+        end
+        if (player:can_cast_on_enemy('Удар Плети')) then
+            return keybinds:show_spell('Удар Плети')
+        end
+    end
+
+    if (((diseases) and
+        ((target:aura('Озноб', true) < 10) or (target:aura('Кровавая чума', true) < 10))) or
+        (runes.count[4] < 2)) then
+        if (can_use_blood) then
+            if (player:can_cast('Кровоотвод')) then
+                return keybinds:show_spell('Кровоотвод')
+            end
+            if ((multiple_attack) and (player:can_cast('Вскипание крови', true))) then
+                return keybinds:show_spell('Вскипание крови')
+            end
+            if ((not multiple_attack) and (player:can_cast_on_enemy('Кровавый удар'))) then
+                return keybinds:show_spell('Кровавый удар')
+            end
         end
 
-        if (player:can_cast('Воющий ветер', true)) then
+        if (player:can_cast_on_enemy('Мор')) then
+            if (player:aura('Кровоотвод') > 0) then
+                return keybinds:show_macro('Кровоотвод')
+            end
+            return keybinds:show_spell('Мор')
+        end
+    end
+
+    if (can_use_rp) then
+        if (player:is_burst()) then
+            if (player:can_cast('Воскрешение мертвых')) then
+                return keybinds:show_spell('Воскрешение мертвых')
+            end
+            if (player:can_cast('Призыв горгульи')) then
+                return keybinds:show_spell('Призыв горгульи')
+            end
+        end
+
+        if ((player:aura('Зимний горн') == 0) and (player:aura('Сила земли') == 0) and
+            (player:can_cast('Зимний горн'))) then return keybinds:show_spell('Зимний горн') end
+
+        if (player:can_cast_on_enemy('Ледяной удар')) then
+            return keybinds:show_spell('Ледяной удар')
+        end
+
+        if ((player:aura('Морозная дымка', true) > 0) and (player:can_cast('Воющий ветер'))) then
             return keybinds:show_spell('Воющий ветер')
         end
 
-        if (player:can_cast('Вскипание крови', true)) then
-            return keybinds:show_spell('Вскипание крови')
+        if (player:can_cast_on_enemy('Лик смерти')) then
+            return keybinds:show_spell('Лик смерти')
         end
     end
-
-    if (player:can_cast_on_enemy('Уничтожение')) then return keybinds:show_spell('Уничтожение') end
-    if (player:can_cast_on_enemy('Удар Плети')) then return keybinds:show_spell('Удар Плети') end
-
-    if ((runes.ready_count[1] > 0) and (player:can_cast_on_enemy('Кровавый удар'))) then
-        return keybinds:show_spell('Кровавый удар')
-    end
-
-    if (player:can_cast_on_enemy('Ледяной удар')) then
-        return keybinds:show_spell('Ледяной удар')
-    end
-    if (player:can_cast_on_enemy('Лик смерти')) then return keybinds:show_spell('Лик смерти') end
-
-    if ((player:aura('Зимний горн') == 0) and (player:aura('Сила земли') == 0) and
-        (player:can_cast('Зимний горн'))) then return keybinds:show_spell('Зимний горн') end
 end
 
 function BHelper.modules.deathknight.damage:UNIT_SPELLCAST_SUCCEEDED(unit_id, spellName)
@@ -420,27 +494,3 @@ function BHelper.modules.deathknight.damage:UNIT_SPELLCAST_SUCCEEDED(unit_id, sp
     if (spellName == 'Удар чумы') then cooldown.pestilence = false end
     if (spellName == 'Мор') then cooldown.pestilence = true end
 end
-
--- can_use_blood_rune = false
--- if ((runes[1].cooldown == 0) and (runes[2].cooldown == 0)) then
---     can_use_blood_rune = true
--- elseif (((runes[1].cooldown > 0) and (runes[2].cooldown == 0)) or
---     ((runes[1].cooldown == 0) and (runes[2].cooldown > 0))) then
---     local blood_rune_cd = (runes[1].cooldown > 0) and runes[1].cooldown or runes[2].cooldown
---     if ((target:aura('Озноб', true) > blood_rune_cd) and
---         (target:aura('Кровавая чума', true) > blood_rune_cd)) then can_use_blood_rune = true end
--- end
-
--- if (player:can_cast_on_enemy('Удар Плети')) then
---         if ((runes.ready_count[2] >= 1) and (runes.ready_count[3] >= 1)) then
---             return keybinds:show_spell('Удар Плети')
---         end
-
---         if (((runes.ready_count[2] >= 1) or (runes.ready_count[3] >= 1)) and (runes.ready_count[4] >= 1) and
---             (can_use_blood_rune)) then return keybinds:show_spell('Удар Плети') end
-
---         if ((runes.ready_count[2] == 0) and (runes.ready_count[3] == 0) and (runes.ready_count[4] == 2) and
---             (target:aura('Озноб', true) > 10.5) and (target:aura('Кровавая чума', true) > 10.5)) then
---             return keybinds:show_spell('Удар Плети')
---         end
---     end

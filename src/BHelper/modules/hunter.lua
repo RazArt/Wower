@@ -12,16 +12,14 @@ local module = BHelper.modules.hunter
 
 local vars = nil
 
-local function mana_regeneration()
-    return ((vars.mana_regeneration) or (vars.manual_mana_regeneration)) and true or false
-end
+local function mana_regeneration() return
+    ((vars.mana_regeneration) or (vars.manual_mana_regeneration)) and true or false end
 
 function BHelper.modules.hunter.default:init()
     vars = self.vars
 
     if (not vars.mana_regeneration) then vars.mana_regeneration = false end
     if (not vars.manual_mana_regeneration) then vars.manual_mana_regeneration = false end
-    if (not vars.pet_control) then vars.pet_control = true end
 
     keybinds:bind_macro('Mana', 'BUTTON5')
 end
@@ -204,6 +202,4 @@ function BHelper.modules.hunter.default:rotation_mana()
     end
 end
 
-function BHelper.modules.hunter.default:stop()
-    vars.manual_mana_regeneration = false
-end
+function BHelper.modules.hunter.default:stop() vars.manual_mana_regeneration = false end
