@@ -15,11 +15,7 @@ function BHelper.macros:create(name, command, icon)
     CreateMacro(name, icon, command, (GetNumMacros() == 36))
 end
 
-function BHelper.macros:clear()
-    for i = 54, 1, -1 do DeleteMacro(i) end
-end
+function BHelper.macros:clear() for i = 54, 1, -1 do DeleteMacro(i) end end
 
-local function init()
-    for i = 1, GetNumMacroIcons() do icons[i] = GetMacroIconInfo(i) end
-end
+local function init() for i = 1, GetNumMacroIcons() do icons[i] = GetMacroIconInfo(i) end end
 init()

@@ -9,12 +9,8 @@ local function module_init(profiles)
         local profile = obj[profiles[i]]
 
         profile._event_frame = CreateFrame('Frame')
-        profile._event_frame:SetScript('OnEvent', function(_, event, ...)
-            profile[event](profile, ...)
-        end)
-        function profile:register_event(event)
-            profile._event_frame:RegisterEvent(event)
-        end
+        profile._event_frame:SetScript('OnEvent', function(_, event, ...) profile[event](profile, ...) end)
+        function profile:register_event(event) profile._event_frame:RegisterEvent(event) end
     end
 
     return obj

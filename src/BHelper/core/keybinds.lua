@@ -84,7 +84,7 @@ local function show_bind(num, group, name)
     local index = get_bind_index(group, name)
 
     if (index == 0) then return false end
-    show(num, 44, binds[index].key, binds[index].modifier)
+    return show(num, 44, binds[index].key, binds[index].modifier)
 end
 
 function BHelper.keybinds:rebind()
@@ -157,7 +157,7 @@ function BHelper.keybinds:show_item(name) return show_bind(3, 'item', name) end
 
 function BHelper.keybinds:show_attack(name) return show_bind(4, 'spell', name) end
 
-function BHelper.keybinds:show_help(name) return show_bind(5, 'spell', name) end
+function BHelper.keybinds:show_help_spell(name) return show_bind(5, 'spell', name) end
 
 function BHelper.keybinds:show_help_macro(name) return show_bind(5, 'macro', name) end
 

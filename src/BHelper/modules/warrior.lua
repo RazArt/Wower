@@ -14,9 +14,7 @@ local vars = nil
 
 local multiple_attack = false
 
-function BHelper.modules.warrior:init()
-
-end
+function BHelper.modules.warrior:init() end
 
 function BHelper.modules.warrior:macros()
     macros:create('Деморализующий крик',
@@ -70,7 +68,7 @@ function BHelper.modules.warrior.default:macros()
                   '#showtooltip Глухая оборона\n/cast [stance:1/3] Оборонительная стойка\n/cast Глухая оборона')
 end
 
-function BHelper.modules.warrior.default:put()
+function BHelper.modules.warrior.default:place()
     keybinds:place_spell('Устрашающий крик', 85)
     keybinds:place_spell('Деморализующий крик', 86)
     keybinds:place_spell('Вихрь', 87)
@@ -79,10 +77,10 @@ function BHelper.modules.warrior.default:put()
     keybinds:place_spell('Казнь', 90)
     keybinds:place_spell('Кровавая ярость', 91)
     keybinds:place_spell('Ярость берсерка', 92)
-    if (player:know_spell('Берсерк(Расовая)')) then
+    if (player:knows_spell('Берсерк(Расовая)')) then
         keybinds:place_spell('Берсерк(Расовая)', 93)
     end
-    if (player:know_spell('Кровавое неистовство(Расовая)')) then
+    if (player:knows_spell('Кровавое неистовство(Расовая)')) then
         keybinds:place_spell('Кровавое неистовство(Расовая)', 93)
     end
     keybinds:place_spell('Жажда смерти', 94)
@@ -109,10 +107,10 @@ function BHelper.modules.warrior.default:rotation_multiple()
 end
 
 function BHelper.modules.warrior.default:rotation()
-    if ((player:health_on_percent() < 50) and (player:spell_cooldown('Глухая оборона') == 0)) then
+    if ((player:health_on_percent() < 40) and (player:spell_cooldown('Глухая оборона') == 0)) then
         if ((not player:form('Оборонительная стойка')) and
             (player:can_cast('Оборонительная стойка'))) then
-            return keybinds:show_help('Оборонительная стойка')
+            return keybinds:show_help_spell('Оборонительная стойка')
         end
         if (not player:is_equipped_type('Щиты')) then player:equip_set('TANK') end
         return keybinds:show_spell('Глухая оборона')
@@ -120,18 +118,18 @@ function BHelper.modules.warrior.default:rotation()
 
     if ((target:me_on_target()) and (player:spell_cooldown('Возмездие') == 0)) then
         if ((not player:form('Боевая стойка')) and (player:can_cast('Боевая стойка'))) then
-            return keybinds:show_help('Боевая стойка')
+            return keybinds:show_help_spell('Боевая стойка')
         end
         return keybinds:show_spell('Возмездие')
     end
 
     if (player:is_equipped_type('Щиты')) then player:equip_set('DPS') end
 
-    if ((target:aura('Сокрушительный бросок') == 0) and
-        (player:spell_casttime('Сокрушительный бросок') == 0) and
-        (player:can_cast_on_enemy('Сокрушительный бросок'))) then
-        return keybinds:show_spell('Сокрушительный бросок')
-    end
+    -- if (player:check_glyph('Символ сокрушительного броска') and (target:is_boss()) and
+    --     (target:aura('Сокрушительный бросок') == 0) and
+    --     (player:can_cast_on_enemy('Сокрушительный бросок'))) then
+    --     return keybinds:show_spell('Сокрушительный бросок')
+    -- end
 
     if ((not player:form('Стойка берсерка')) and (player:can_cast('Стойка берсерка'))) then
         return keybinds:show_spell('Стойка берсерка')
@@ -141,9 +139,9 @@ function BHelper.modules.warrior.default:rotation()
         return keybinds:show_spell('Безудержное восстановление')
     end
 
-    if ((target:aura('Деморализующий крик') < 2) and (vars.demoralizing_shout) and
-        (player:can_cast('Деморализующий крик', true))) then
-        return keybinds:show_spell('Деморализующий крик')
+    if ((target:aura('Раскол брони') > 0) and (target:aura('Раскол брони') <= 2) and
+        (player:can_cast_on_enemy('Раскол брони'))) then
+        return keybinds:show_spell('Раскол брони')
     end
 
     if (player:power() <= 30) then
@@ -156,6 +154,9 @@ function BHelper.modules.warrior.default:rotation()
     end
 
     if ((player:is_burst()) and (not self.burst_cooldown)) then
+        local item = player:item_name(INVSLOT_HAND)
+        if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then keybinds:show_item(item) end
+
         local item = player:item_name(INVSLOT_TRINKET1)
         if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then keybinds:show_item(item) end
 
@@ -179,19 +180,20 @@ function BHelper.modules.warrior.default:rotation()
         end
     end
 
-    local item = player:item_name(INVSLOT_HAND)
-    if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then keybinds:show_item(item) end
-
     if (player:can_cast_on_enemy('Кровожадность')) then
         return keybinds:show_spell('Кровожадность')
     end
 
-    if ((player:aura('Сокрушить!') > 0) and (player:can_cast_on_enemy('Мощный удар'))) then
-        return keybinds:show_spell('Мощный удар')
-    end
+    if ((not player:can_cast_on_enemy('Кровожадность', 1.5)) and (player:aura('Сокрушить!') > 0) and
+        (player:can_cast_on_enemy('Мощный удар'))) then return keybinds:show_spell('Мощный удар') end
 
     if ((target:name() ~= 'Принц Келесет') and (player:can_cast('Вихрь', true))) then
         return keybinds:show_spell('Вихрь')
+    end
+
+    if ((target:aura('Деморализующий крик') < 2) and (vars.demoralizing_shout) and
+        (player:can_cast('Деморализующий крик', true))) then
+        return keybinds:show_spell('Деморализующий крик')
     end
 
     if ((player:aura('Боевой крик') == 0) and
@@ -204,17 +206,13 @@ function BHelper.modules.warrior.default:rotation()
         return keybinds:show_spell('Командирский крик')
     end
 
-    if ((target:aura('Раскол брони') > 0) and (target:aura('Раскол брони') <= 2) and
-        (player:can_cast_on_enemy('Раскол брони'))) then
-        return keybinds:show_spell('Раскол брони')
-    end
-
-    if ((not player:can_cast_on_enemy('Кровожадность', 1)) and (player:can_cast_on_enemy('Казнь'))) then
+    if ((not player:can_cast_on_enemy('Кровожадность', 1.5)) and
+        (not player:can_cast('Вихрь', true, 1.5)) and (player:can_cast_on_enemy('Казнь'))) then
         return keybinds:show_spell('Казнь')
     end
 
-    if ((not player:can_cast_on_enemy('Кровожадность', 1)) and
-        (target:aura_count('Раскол брони') < 5) and (player:can_cast_on_enemy('Раскол брони'))) then
+    if ((not player:can_cast_on_enemy('Кровожадность', 1)) and (not player:can_cast('Вихрь', true, 1)) and -- (target:aura_count('Раскол брони') < 5) and
+        (player:can_cast_on_enemy('Раскол брони'))) then
         return keybinds:show_spell('Раскол брони')
     end
 end
@@ -230,16 +228,17 @@ function BHelper.modules.warrior.proto:init()
 end
 
 function BHelper.modules.warrior.proto:macros()
-    macros:create('Рывок',
-                  '#showtooltip\n/cast [stance:2] Боевая стойка\n/cast [noharm]Вмешательство; Рывок; Перехват\n/cast [stance:1] Оборонительная стойка')
     -- macros:create('Рывок',
-    --               '#showtooltip\n/cast [noharm]Вмешательство; Рывок; Перехват', 15)
+    --               '#showtooltip\n/cast [stance:2] Боевая стойка\n/cast [noharm]Вмешательство; Рывок; Перехват\n/cast [stance:1] Оборонительная стойка')
+    macros:create('Рывок', '#showtooltip\n/cast [noharm]Вмешательство; Рывок; Перехват',
+                  15)
     macros:create('Провокация',
                   '#showtooltip\n/cast [stance:1/3] Оборонительная стойка\n/cast Провокация\n/cast Дразнящий удар')
 end
 
-function BHelper.modules.warrior.proto:put()
-    keybinds:place_spell('Дразнящий удар', 97)
+function BHelper.modules.warrior.proto:place()
+    -- keybinds:place_spell('Дразнящий удар', 97)
+    keybinds:place_spell('Вызывающий крик', 97)
     keybinds:place_spell('Удар грома', 98)
     keybinds:place_spell('Мощный удар щитом', 99)
     keybinds:place_spell('Реванш', 100)
@@ -254,9 +253,11 @@ function BHelper.modules.warrior.proto:put()
     keybinds:place_spell('Провокация', 16)
     keybinds:place_spell('Удар щитом', 17)
     keybinds:place_spell('Героический бросок', 18)
-    keybinds:place_spell('Безудержное восстановление', 19)
-    keybinds:place_spell('Боевой крик', 20)
-    keybinds:place_spell('Командирский крик', 21)
+    keybinds:place_spell('Бдительность', 19)
+    keybinds:place_spell('Безудержное восстановление', 20)
+    keybinds:place_spell('Боевой крик', 21)
+    keybinds:place_spell('Командирский крик', 22)
+    keybinds:place_spell('Кровавая ярость', 23)
     keybinds:place_macro('Возмездие', 24)
 end
 
@@ -275,7 +276,7 @@ function BHelper.modules.warrior.proto:rotation()
 
     if ((not player:form('Оборонительная стойка')) and
         (player:can_cast('Оборонительная стойка'))) then
-        return keybinds:show_help('Оборонительная стойка')
+        return keybinds:show_help_spell('Оборонительная стойка')
     end
 
     if ((player:health_on_percent() < 10) and player:can_cast('Глухая оборона')) then
@@ -327,33 +328,43 @@ function BHelper.modules.warrior.proto:rotation()
         return keybinds:show_spell('Блок щитом')
     end
 
-    if ((not player:has_stable_threat()) and (target:is_boss()) and
-        (player:can_cast_on_enemy('Героический бросок'))) then
+    -- if (player:check_glyph('Символ сокрушительного броска') and (target:is_boss()) and
+    --     (target:aura('Сокрушительный бросок') == 0) and
+    --     (player:can_cast_on_enemy('Сокрушительный бросок'))) then
+    --     return keybinds:show_spell('Сокрушительный бросок')
+    -- end
+
+    if ((target:is_boss()) and (player:can_cast_on_enemy('Героический бросок'))) then
         return keybinds:show_spell('Героический бросок')
     end
 
-    if ((not multiple_attack) and (target:aura('Кровопускание', true) == 0) and
-        (player:can_cast_on_enemy('Кровопускание'))) then
-        return keybinds:show_spell('Кровопускание')
-    end
+    -- if ((not multiple_attack) and (target:aura('Кровопускание', true) == 0) and
+    --     (player:can_cast_on_enemy('Кровопускание'))) then
+    --     return keybinds:show_spell('Кровопускание')
+    -- end
 
     if ((multiple_attack) and (player:can_cast('Удар грома', true))) then
         return keybinds:show_spell('Удар грома')
     end
 
-    if (player:can_cast_on_enemy('Реванш')) then return keybinds:show_spell('Реванш') end
+    if ((multiple_attack) and (player:can_cast_on_enemy('Реванш'))) then
+        return keybinds:show_spell('Реванш')
+    end
 
     if (player:can_cast_on_enemy('Мощный удар щитом')) then
         return keybinds:show_spell('Мощный удар щитом')
     end
 
-    if ((not player:can_cast_on_enemy('Реванш', 1)) and
-        (not player:can_cast_on_enemy('Мощный удар щитом', 1)) and
+    if (player:can_cast_on_enemy('Реванш')) then return keybinds:show_spell('Реванш') end
+
+    if ((not player:can_cast_on_enemy('Мощный удар щитом', 1.5)) and
+        (not player:can_cast_on_enemy('Реванш', 1.5)) and (target:is_boss()) and
         (player:can_cast('Ударная волна', true))) then
         return keybinds:show_spell('Ударная волна')
     end
 
-    if ((not player:can_cast_on_enemy('Реванш', 1)) and
-        (not player:can_cast_on_enemy('Мощный удар щитом', 1)) and
-        (player:can_cast_on_enemy('Сокрушение'))) then return keybinds:show_spell('Сокрушение') end
+    if ((not player:can_cast_on_enemy('Мощный удар щитом', 1.5)) and
+        (not player:can_cast_on_enemy('Реванш', 1.5)) and (player:can_cast_on_enemy('Сокрушение'))) then
+        return keybinds:show_spell('Сокрушение')
+    end
 end

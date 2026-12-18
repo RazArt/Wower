@@ -22,13 +22,10 @@ for i = 1, 40 do
     table.insert(units_ID[2], format('raidpet%d', (i <= 40) and i or (i - 40)))
 end
 
-function BHelper.threat:get_tank_GUID()
-    return ((threat_list[1]) and (threat_list[1].guid)) and threat_list[1].guid or ''
-end
+function BHelper.threat:get_tank_GUID() return
+    ((threat_list[1]) and (threat_list[1].guid)) and threat_list[1].guid or '' end
 
-function BHelper.threat:get_DD_GUID()
-    return ((threat_list[2]) and (threat_list[2].guid)) and threat_list[2].guid or ''
-end
+function BHelper.threat:get_DD_GUID() return ((threat_list[2]) and (threat_list[2].guid)) and threat_list[2].guid or '' end
 
 function BHelper.threat:get_DD_threat()
     return ((threat_list[2]) and (threat_list[2].threat)) and threat_list[2].threat or 0
@@ -59,11 +56,7 @@ function BHelper.threat:update()
         end
     end
 
-    if (#threat_list > 1) then
-        table.sort(threat_list, function(a, b)
-            return a.threat > b.threat
-        end)
-    end
+    if (#threat_list > 1) then table.sort(threat_list, function(a, b) return a.threat > b.threat end) end
 
     -- print('-------')
     -- for i = 1, #threat_list do

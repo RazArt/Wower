@@ -12,21 +12,13 @@ function BHelper.pet:namespace_init()
     target = BHelper.target
 end
 
-function BHelper.pet:GUID()
-    return UnitGUID('pet') or nil
-end
+function BHelper.pet:GUID() return UnitGUID('pet') or nil end
 
-function BHelper.pet:exist()
-    return (UnitExists('pet')) and true or false
-end
+function BHelper.pet:exist() return (UnitExists('pet')) and true or false end
 
-function BHelper.pet:name()
-    return pet._name
-end
+function BHelper.pet:name() return pet._name end
 
-function BHelper.pet:alive()
-    return (not UnitIsDeadOrGhost('pet')) and true or false
-end
+function BHelper.pet:alive() return (not UnitIsDeadOrGhost('pet')) and true or false end
 
 function BHelper.pet:can_target_attack()
     if (not player:can_target_attack()) then return false end

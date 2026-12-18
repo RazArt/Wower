@@ -86,11 +86,11 @@ function BHelper.core:reload()
 
     if (module.init) then module:init() end
     if (module.macros) then module:macros() end
-    if (module.put) then module:put() end
+    if (module.place) then module:place() end
 
     if (profile.init) then profile:init() end
     if (profile.macros) then profile:macros() end
-    if (profile.put) then profile:put() end
+    if (profile.place) then profile:place() end
 
     if (not profile.settings.type) then profile.settings.type = 'battle' end
     if ((profile.settings.type == 'battle') and (not profile.vars.silence)) then profile.vars.silence = false end

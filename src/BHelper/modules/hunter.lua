@@ -41,7 +41,7 @@ function BHelper.modules.hunter.default:macros()
     macros:create('Mana', '/bh tv manual_mana_regeneration', 'Spell_Arcane_ManaTap')
 end
 
-function BHelper.modules.hunter.default:put()
+function BHelper.modules.hunter.default:place()
     keybinds:place_macro('Отрыв', 1)
     keybinds:place_spell('Укус змеи', 2)
     keybinds:place_spell('Прицельный выстрел', 3)
@@ -101,7 +101,7 @@ function BHelper.modules.hunter.default:execute()
     end
 
     if (player:can_cast('Команда "Взять!"')) then
-        return keybinds:show_help('Команда "Взять!"')
+        return keybinds:show_help_spell('Команда "Взять!"')
     end
 end
 

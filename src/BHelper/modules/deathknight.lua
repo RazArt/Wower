@@ -24,8 +24,8 @@ runes.ready_count = {}
 runes.all_cooldown = nil
 
 local function udpate()
-    frost = player:know_spell('Ледяной удар')
-    unholy = player:know_spell('Удар плети')
+    frost = player:knows_spell('Ледяной удар')
+    unholy = player:knows_spell('Удар плети')
 
     runes.all_cooldown = true
     for i = 1, 4 do
@@ -46,7 +46,6 @@ local function udpate()
     end
 
     diseases = ((target:aura('Озноб', true) > 0) and (target:aura('Кровавая чума', true) > 0))
-
 end
 
 function BHelper.modules.deathknight:init() udpate() end
@@ -62,7 +61,7 @@ end
 function BHelper.modules.deathknight:execute()
     udpate()
 
-    keybinds:show_attack('Рунический удар')
+    if (player:can_cast('Рунический удар')) then keybinds:show_attack('Рунический удар') end
 
     if (player:health_on_percent() < 20) then
         if ((player:power() >= 40) and (player:can_cast('Воскрешение мертвых'))) then
@@ -85,8 +84,12 @@ function BHelper.modules.deathknight:execute()
         return keybinds:show_spell('Заморозка разума')
     end
 
-    if (((target:name() == 'Волдырный зомби') or (target:name() == 'Большой слизнюк')) and
-        (target:aura('Ледяные оковы') == 0) and (player:can_cast_on_enemy('Ледяные оковы'))) then
+    if ((target:name() == 'Волдырный зомби') and (target:aura('Ледяные оковы') == 0) and
+        (player:can_cast_on_enemy('Ледяные оковы'))) then
+        return keybinds:show_spell('Ледяные оковы')
+    end
+    if ((target:name() == 'Большой слизнюк') and (target:aura('Ледяные оковы') == 0) and
+        (player:can_cast_on_enemy('Ледяные оковы'))) then
         return keybinds:show_spell('Ледяные оковы')
     end
 end
@@ -104,18 +107,18 @@ function BHelper.modules.deathknight.default:macros()
                   '#showtooltip Истерия\n/cast [@target,help,nodead] Истерия\n/cast [@focus,help,nodead] Истерия')
 end
 
-function BHelper.modules.deathknight.default:put()
+function BHelper.modules.deathknight.default:place()
     keybinds:place_spell('Мор', 1)
     keybinds:place_spell('Смерть и разложение', 2)
     keybinds:place_spell('Удар чумы', 3)
     keybinds:place_spell('Ледяное прикосновение', 4)
     keybinds:place_spell('Кровавый удар', 5)
-    if (player:know_spell('Удар в сердце')) then keybinds:place_spell('Удар в сердце', 5) end
+    if (player:knows_spell('Удар в сердце')) then keybinds:place_spell('Удар в сердце', 5) end
     keybinds:place_spell('Удар смерти', 6)
     keybinds:place_spell('Незыблемость льда', 7)
     keybinds:place_macro('Антимагический панцирь', 8)
     keybinds:place_spell('Кровь вампира', 9)
-    keybinds:place_macro('Кровоотвод', 10)
+    keybinds:place_spell('Кровоотвод', 10)
     keybinds:place_spell('Захват рун', 11)
     keybinds:place_spell('Хватка смерти', 15)
     keybinds:place_spell('Темная власть', 16)
@@ -145,17 +148,21 @@ function BHelper.modules.deathknight.default:rotation()
         (player:can_cast('Власть льда'))) then return keybinds:show_spell('Власть льда') end
 
     if (player:aura('Жнец душ') > 0) then
-        if (player:can_cast('Кровь вампира')) then
+        if ((player:can_cast('Незыблемость льда'))) then
+            return keybinds:show_spell('Незыблемость льда')
+        end
+        if ((player:aura('Незыблемость льда') == 0) and (player:can_cast('Кровь вампира'))) then
             return keybinds:show_spell('Кровь вампира')
         end
-        if (player:can_cast('Антимагический панцирь')) then
+        if ((player:aura('Кровь вампира') > 0) and
+            (player:can_cast('Антимагический панцирь'))) then
             return keybinds:show_spell('Антимагический панцирь')
         end
-        -- if ((player:aura('Кровь вампира') == 0) and
-        --     (player:aura('Антимагический панцирь') == 0) and
-        --     (player:can_cast('Незыблемость льда'))) then
-        --     return keybinds:show_spell('Незыблемость льда')
-        -- end
+        if ((player:aura('Кровь вампира') > 0) and
+            (player:aura('Антимагический панцирь') == 0) and
+            (player:can_cast('Антимагический панцирь'))) then
+            return keybinds:show_spell('Антимагический панцирь')
+        end
     end
 
     if ((not multiple_attack) and ((not player:has_stable_threat()) or (self.opener))) then
@@ -163,9 +170,9 @@ function BHelper.modules.deathknight.default:rotation()
             if (player:can_cast('Усиление рунического оружия')) then
                 return keybinds:show_spell('Усиление рунического оружия')
             end
-            if (player:can_cast('Кровоотвод')) then
-                return keybinds:show_spell('Кровоотвод')
-            end
+            -- if (player:can_cast('Кровоотвод')) then
+            --     return keybinds:show_spell('Кровоотвод')
+            -- end
         end
 
         if (player:can_cast_on_enemy('Ледяное прикосновение')) then
@@ -258,7 +265,7 @@ end
 
 function BHelper.modules.deathknight.default:start()
     if (target:is_boss()) then self.opener = true end
-    timers:create(20, function() self.opener = false end, 'opener')
+    timers:create(10, function() self.opener = false end, 'opener')
 end
 
 function BHelper.modules.deathknight.default:stop() self.opener = false end
@@ -277,7 +284,7 @@ function BHelper.modules.deathknight.damage:macros()
                   '#showtooltip\n/cast Кровоотвод\n/cast Несокрушимая броня')
 end
 
-function BHelper.modules.deathknight.damage:put()
+function BHelper.modules.deathknight.damage:place()
     keybinds:place_spell('Мор', 1)
     keybinds:place_spell('Смерть и разложение', 2)
     if (frost) then
@@ -294,10 +301,10 @@ function BHelper.modules.deathknight.damage:put()
         keybinds:place_spell('Призыв горгульи', 9)
     end
     keybinds:place_spell('Вскипание крови', 6)
-    if (player:know_spell('Берсерк(Расовая)')) then
+    if (player:knows_spell('Берсерк(Расовая)')) then
         keybinds:place_spell('Берсерк(Расовая)', 7)
     end
-    if (player:know_spell('Кровавое неистовство(Расовая)')) then
+    if (player:knows_spell('Кровавое неистовство(Расовая)')) then
         keybinds:place_spell('Кровавое неистовство(Расовая)', 7)
     end
     keybinds:place_spell('Кровоотвод', 10)
@@ -316,7 +323,7 @@ function BHelper.modules.deathknight.damage:put()
     keybinds:place_spell('Кровавый удар', 33)
     keybinds:place_spell('Льдистый путь', 35)
     keybinds:place_spell('Зимний горн', 36)
-    if (unholy) then put_macro('PetControl', 41) end
+    if (unholy) then keybinds:place_macro('PetControl', 41) end
 end
 
 local can_use_blood = nil
@@ -429,11 +436,11 @@ function BHelper.modules.deathknight.damage:rotation()
         if ((multiple_attack) and (player:can_cast_on_enemy('Воющий ветер'))) then
             return keybinds:show_spell('Воющий ветер')
         end
-        if (player:can_cast_on_enemy('Уничтожение')) then
-            return keybinds:show_spell('Уничтожение')
-        end
         if (player:can_cast_on_enemy('Удар Плети')) then
             return keybinds:show_spell('Удар Плети')
+        end
+        if (player:can_cast_on_enemy('Уничтожение')) then
+            return keybinds:show_spell('Уничтожение')
         end
     end
 
@@ -462,11 +469,11 @@ function BHelper.modules.deathknight.damage:rotation()
 
     if (can_use_rp) then
         if (player:is_burst()) then
-            if (player:can_cast('Воскрешение мертвых')) then
-                return keybinds:show_spell('Воскрешение мертвых')
-            end
             if (player:can_cast('Призыв горгульи')) then
                 return keybinds:show_spell('Призыв горгульи')
+            end
+            if ((not pet:exist()) and (player:can_cast('Воскрешение мертвых'))) then
+                return keybinds:show_spell('Воскрешение мертвых')
             end
         end
 

@@ -37,7 +37,7 @@ function BHelper.modules.mage.default:macros()
                   '#showtooltip\n/stopcasting\n/cancelaura Невидимость\n/cast Невидимость')
 end
 
-function BHelper.modules.mage.default:put()
+function BHelper.modules.mage.default:place()
     keybinds:place_macro('Щит маны', 2)
     keybinds:place_spell('Ожог', 3)
     keybinds:place_spell('Огненный шар', 4)
@@ -149,12 +149,8 @@ function BHelper.modules.mage.default:UNIT_SPELLCAST_SUCCEEDED(unit_id, spellNam
 
     if (spellName == 'Ожог') then
         cooldown.scorch = true
-        timers:create(1, function()
-            cooldown.scorch = false
-        end, 'scorch')
+        timers:create(1, function() cooldown.scorch = false end, 'scorch')
     end
 end
 
-function BHelper.modules.mage.default:PLAYER_REGEN_ENABLED()
-    player:equip_set('BM')
-end
+function BHelper.modules.mage.default:PLAYER_REGEN_ENABLED() player:equip_set('BM') end

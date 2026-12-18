@@ -60,12 +60,17 @@ function BHelper.player:power_max() return UnitPowerMax('player') or 0 end
 
 function BHelper.player:has_combo_points(count) return (GetComboPoints('player', 'target') >= count) end
 
+function BHelper.player:aura(aura, cast_by_player) return auras:get('player', aura, cast_by_player) end
+
+function BHelper.player:aura_count(aura, cast_by_player) return select(2, auras:get('player', aura, cast_by_player)) end
+
+function BHelper.player:knows_spell(spellname) return (GetSpellInfo(spellname)) and true or false end
+
 function BHelper.player:form(required_form)
     required_form = ((required_form) and (type(required_form) == 'string')) and required_form:lower() or ''
 
     local index = GetShapeshiftForm()
     if (index == 0) then return false end
-
     local player_form = select(2, GetShapeshiftFormInfo(index))
     player_form = (player_form) and player_form:lower() or ''
 
@@ -95,12 +100,6 @@ function BHelper.player:can_target_attack()
 
     return true
 end
-
-function BHelper.player:aura(aura, cast_by_player) return auras:get('player', aura, cast_by_player) end
-
-function BHelper.player:aura_count(aura, cast_by_player) return select(2, auras:get('player', aura, cast_by_player)) end
-
-function BHelper.player:know_spell(spellname) return (GetSpellInfo(spellname)) and true or false end
 
 function BHelper.player:can_cast(spellname, melee_only, check_time)
     if (not player:alive()) then return false end
@@ -181,6 +180,14 @@ function BHelper.player:check_cast()
     if (time) then return (time / 1000 - GetTime() - 0.2 > 0) and true or false end
     local time = select(6, UnitChannelInfo('player'))
     if (time) then return (time / 1000 - GetTime() - 0.2 > 0) and true or false end
+    return false
+end
+
+function BHelper.player:check_glyph(glyph_name)
+    for i = 1, GetNumGlyphSockets() do
+        local spell = select(3, GetGlyphSocketInfo(i))
+        if ((spell) and (GetSpellInfo(spell) == glyph_name)) then return true end
+    end
     return false
 end
 

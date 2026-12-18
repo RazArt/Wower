@@ -40,7 +40,7 @@ function BHelper.modules.druid.default:macros()
                   '#showtooltip Крадущийся зверь\n/bh stop\n/cast [form:0/1/2/4/5/6] !Облик кошки(Смена облика)\n/cast [form:3] Крадущийся зверь')
 end
 
-function BHelper.modules.druid.default:put()
+function BHelper.modules.druid.default:place()
     keybinds:place_spell('Размах (кошка)', 73)
     keybinds:place_spell('Увечье (кошка)', 74)
     keybinds:place_spell('Глубокая рана', 75)
@@ -92,7 +92,7 @@ function BHelper.modules.druid.default:execute()
         return keybinds:show_spell('Неистовое восстановление')
     end
 
-    if ((player:health_on_percent() < 60) and (player:can_cast('Дубовая кожа'))) then
+    if ((player:health_on_percent() < 40) and (player:can_cast('Дубовая кожа'))) then
         return keybinds:show_spell('Дубовая кожа')
     end
 
@@ -119,18 +119,6 @@ function BHelper.modules.druid.default:execute()
     end
 
     if (player:is_burst() and (not self.burst_cooldown)) then
-        if (player:aura(50334) > 0) then
-            local item = player:item_name(INVSLOT_TRINKET1)
-            if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then
-                keybinds:show_item(item)
-            end
-
-            local item = player:item_name(INVSLOT_TRINKET2)
-            if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then
-                keybinds:show_item(item)
-            end
-        end
-
         if ((player:form('Облик лютого медведя')) and (player:can_cast('Берсерк'))) then
             return keybinds:show_spell('Берсерк')
         end
@@ -140,8 +128,25 @@ function BHelper.modules.druid.default:execute()
             return keybinds:show_spell('Берсерк')
         end
 
-        if (player:can_cast('Берсерк(Расовая)')) then
-            return keybinds:show_spell('Берсерк(Расовая)')
+        if (player:aura(50334) > 0) then
+            local item = player:item_name(INVSLOT_HAND)
+            if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then
+                keybinds:show_item(item)
+            end
+
+            local item = player:item_name(INVSLOT_TRINKET1)
+            if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then
+                keybinds:show_item(item)
+            end
+
+            local item = player:item_name(INVSLOT_TRINKET2)
+            if ((player:is_equipped_item(item)) and (player:can_use_item(item))) then
+                keybinds:show_item(item)
+            end
+
+            if (player:can_cast('Берсерк(Расовая)')) then
+                return keybinds:show_spell('Берсерк(Расовая)')
+            end
         end
     end
 
@@ -154,6 +159,13 @@ function BHelper.modules.druid.default:execute()
     end
 
     if (player:can_cast('Трепка')) then keybinds:show_attack('Трепка') end
+
+    if ((target:aura('Волшебный огонь') == 0) and
+        (target:aura('Волшебный огонь (зверь)') == 0) and
+        (player:aura('Ясность мысли') == 0) and
+        (player:can_cast_on_enemy('Волшебный огонь (зверь)'))) then
+        return keybinds:show_spell('Волшебный огонь (зверь)')
+    end
 end
 
 function BHelper.modules.druid.default:rotation_single()
@@ -167,7 +179,7 @@ function BHelper.modules.druid.default:rotation_multiple()
 end
 
 function BHelper.modules.druid.default:cat_single()
-    if ((player:power() <= 30) and (player:can_cast('Тигриное неистовство'))) then
+    if ((player:power() <= 40) and (player:can_cast('Тигриное неистовство'))) then
         return keybinds:show_spell('Тигриное неистовство')
     end
 
@@ -184,14 +196,15 @@ function BHelper.modules.druid.default:cat_single()
         return keybinds:show_spell('Дикий рев')
     end
 
-    if ((player:aura('Ясность мысли') == 0) and (target:aura('Глубокая рана') > 0) and
-        (player:can_cast_on_enemy('Волшебный огонь (зверь)'))) then
-        return keybinds:show_spell('Волшебный огонь (зверь)')
-    end
-
     if ((target:aura('Увечье (кошка)') == 0) and (target:aura('Увечье (медведь)') == 0) and
         (target:aura('Травма') == 0) and (player:can_cast_on_enemy('Увечье (кошка)'))) then
         return keybinds:show_spell('Увечье (кошка)')
+    end
+
+    if (player:check_glyph('Символ знамения ясности') and
+        (player:aura('Ясность мысли') == 0) and
+        (player:can_cast_on_enemy('Волшебный огонь (зверь)'))) then
+        return keybinds:show_spell('Волшебный огонь (зверь)')
     end
 
     if (player:aura('Ясность мысли') > 0) then
@@ -202,14 +215,15 @@ function BHelper.modules.druid.default:cat_single()
         end
     end
 
-    if ((target:aura('Разорвать', true) == 0) and (player:has_combo_points(5)) and
-        (player:can_cast_on_enemy('Разорвать'))) then return keybinds:show_spell('Разорвать') end
-
-    if ((player:aura('Дикий рев') >= 6) and
-        ((target:aura('Разорвать', true) >= 6) or (player:aura(50334) > 0)) and
-        ((player:power() <= 55) or (player:aura(50334) > 0)) and (player:has_combo_points(5)) and
-        (player:can_cast_on_enemy('Свирепый укус'))) then
-        return keybinds:show_spell('Свирепый укус')
+    if (player:aura(50334) == 0) then
+        if ((target:aura('Разорвать', true) == 0) and (player:has_combo_points(5)) and
+            (player:can_cast_on_enemy('Разорвать'))) then
+            return keybinds:show_spell('Разорвать')
+        end
+    else
+        if ((player:has_combo_points(5)) and (player:can_cast_on_enemy('Свирепый укус'))) then
+            return keybinds:show_spell('Свирепый укус')
+        end
     end
 
     if ((target:aura('Глубокая рана', true) == 0) and
@@ -217,15 +231,27 @@ function BHelper.modules.druid.default:cat_single()
         return keybinds:show_spell('Глубокая рана')
     end
 
+    if ((player:aura('Дикий рев') >= 4) and (target:aura('Разорвать', true) >= 6) and
+        (player:power() <= 55) and (player:has_combo_points(5)) and
+        (player:can_cast_on_enemy('Свирепый укус'))) then
+        return keybinds:show_spell('Свирепый укус')
+    end
+
     if ((self.behind_of_target) and (player:can_cast_on_enemy('Полоснуть'))) then
         return keybinds:show_spell('Полоснуть')
     elseif ((not self.behind_of_target) and (player:can_cast_on_enemy('Увечье (кошка)'))) then
         return keybinds:show_spell('Увечье (кошка)')
     end
+
+    if ((player:aura('Ясность мысли') == 0) and (target:aura('Глубокая рана') > 0) and
+        (player:can_cast('Хватка природы'))) then
+        return keybinds:show_spell('Хватка природы')
+    end
 end
 
 function BHelper.modules.druid.default:cat_multiple()
-    if ((player:aura('Ясность мысли') == 0) and
+    if (player:check_glyph('Символ знамения ясности') and
+        (player:aura('Ясность мысли') == 0) and
         (player:can_cast_on_enemy('Волшебный огонь (зверь)'))) then
         return keybinds:show_spell('Волшебный огонь (зверь)')
     end
@@ -236,7 +262,6 @@ function BHelper.modules.druid.default:cat_multiple()
 
     if ((player:aura('Дикий рев') == 0)) then
         if (player:can_cast('Дикий рев')) then return keybinds:show_spell('Дикий рев') end
-
         if (player:can_cast_on_enemy('Глубокая рана')) then
             return keybinds:show_spell('Глубокая рана')
         end
@@ -268,11 +293,12 @@ function BHelper.modules.druid.default:bear_single()
 end
 
 function BHelper.modules.druid.default:bear_multiple()
-    if (player:can_cast_on_enemy('Увечье (медведь)')) then
+    if ((player:has_stable_threat()) and (player:can_cast_on_enemy('Увечье (медведь)'))) then
         return keybinds:show_spell('Увечье (медведь)')
     end
 
-    if ((target:aura('Устрашающий рев') == 0) and (player:can_cast('Устрашающий рев'))) then
+    if ((player:has_stable_threat()) and (target:aura('Устрашающий рев') == 0) and
+        (player:can_cast('Устрашающий рев'))) then
         return keybinds:show_spell('Устрашающий рев')
     end
 

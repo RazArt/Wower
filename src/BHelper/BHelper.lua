@@ -5,8 +5,6 @@ event_frame:SetScript('OnEvent', function(_, event, ...) BHelper[event](BHelper,
 
 event_frame:RegisterEvent('PLAYER_LOGIN')
 event_frame:RegisterEvent('ACTIVE_TALENT_GROUP_CHANGED')
-event_frame:RegisterEvent('PLAYER_CONTROL_LOST')
-event_frame:RegisterEvent('PLAYER_CONTROL_GAINED')
 event_frame:RegisterEvent('PLAYER_TARGET_CHANGED')
 event_frame:RegisterEvent('SPELLS_CHANGED')
 event_frame:RegisterEvent('UPDATE_MACROS')
@@ -34,10 +32,6 @@ function BHelper:UNIT_INVENTORY_CHANGED(unit_id)
 end
 
 function BHelper:ACTIVE_TALENT_GROUP_CHANGED() self.timers:create(1, function() self.core:reload() end, 'reload') end
-
-function BHelper:PLAYER_CONTROL_LOST() BHelper.core._cooldown = true end
-
-function BHelper:PLAYER_CONTROL_GAINED() BHelper.core._cooldown = false end
 
 function BHelper:PLAYER_TARGET_CHANGED() BHelper.target._name = (UnitName('target')) or '' end
 
