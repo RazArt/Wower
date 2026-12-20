@@ -3,18 +3,19 @@ BHelper.core.module = {}
 BHelper.core.profile = {}
 BHelper.core.action = {}
 
-local auras = {}
-local core = {}
-local keybinds = {}
-local macros = {}
-local modules = {}
-local pet = {}
-local player = {}
-local pool = {}
-local target = {}
-local threat = {}
-local timers = {}
-local DB = {}
+local auras = nil
+local core = nil
+local DB = nil
+local events = nil
+local keybinds = nil
+local macros = nil
+local modules = nil
+local pet = nil
+local player = nil
+local pool = nil
+local target = nil
+local threat = nil
+local timers = nil
 
 local module = nil
 local profile = nil
@@ -28,6 +29,8 @@ local cooldown = false
 function BHelper.core:namespace_init()
     auras = BHelper.auras
     core = BHelper.core
+    DB = BHelper.DB
+    events = BHelper.events
     keybinds = BHelper.keybinds
     macros = BHelper.macros
     modules = BHelper.modules
@@ -37,7 +40,6 @@ function BHelper.core:namespace_init()
     target = BHelper.target
     threat = BHelper.threat
     timers = BHelper.timers
-    DB = BHelper.DB
 end
 
 function BHelper.core:start()
@@ -97,6 +99,8 @@ function BHelper.core:reload()
     if (profile.settings.usable_equip) then player:equip_set(profile.settings.usable_equip) end
 
     if (not profile.vars.pet_control) then profile.vars.pet_control = true end
+
+    events:reload()
 end
 
 function BHelper.core:execute()

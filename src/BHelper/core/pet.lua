@@ -1,9 +1,9 @@
 BHelper.pet = {}
 
-local core = {}
-local pet = {}
-local player = {}
-local target = {}
+local core = nil
+local pet = nil
+local player = nil
+local target = nil
 
 function BHelper.pet:namespace_init()
     core = BHelper.core

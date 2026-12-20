@@ -1,7 +1,7 @@
 BHelper.target = {}
 
-local auras = {}
-local target = {}
+local auras = nil
+local target = nil
 
 function BHelper.target:namespace_init()
     auras = BHelper.auras

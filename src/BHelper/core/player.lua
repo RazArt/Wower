@@ -1,9 +1,9 @@
 BHelper.player = {}
 
-local auras = {}
-local player = {}
-local target = {}
-local threat = {}
+local auras = nil
+local player = nil
+local target = nil
+local threat = nil
 
 function BHelper.player:namespace_init()
     auras = BHelper.auras

@@ -1,7 +1,7 @@
 BHelper.threat = {}
 
-local player = {}
-local pool = {}
+local player = nil
+local pool = nil
 
 function BHelper.threat:namespace_init()
     player = BHelper.player

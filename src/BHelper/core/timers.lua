@@ -1,7 +1,6 @@
 BHelper.timers = {}
 
-local pool = {}
-local ZHOPA = 'ZHOPA'
+local pool = nil
 
 function BHelper.timers:namespace_init() pool = BHelper.pool end
 

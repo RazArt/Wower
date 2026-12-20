@@ -14,12 +14,7 @@ local vars = nil
 
 local cooldown = {}
 
-function BHelper.modules.mage.default:init()
-    vars = self.vars
-
-    self:register_event('UNIT_SPELLCAST_SUCCEEDED')
-    self:register_event('PLAYER_REGEN_ENABLED')
-end
+function BHelper.modules.mage.default:init() vars = self.vars end
 
 function BHelper.modules.mage.default:macros()
     macros:create('Ожог', '#showtooltip\n/bh tv scorch', 40)
@@ -48,11 +43,10 @@ function BHelper.modules.mage.default:place()
     keybinds:place_spell('Берсерк(Расовая)', 9)
     keybinds:place_macro('Ледяная глыба', 10)
     keybinds:place_macro('Невидимость', 11)
-    keybinds:place_spell('Прилив сил', 11)
+    keybinds:place_spell('Прилив сил', 12)
     keybinds:place_macro('Скачок', 15)
     keybinds:place_spell('Огненный столб', 16)
     keybinds:place_macro('Антимагия', 17)
-    keybinds:place_macro('Антимагия', 18)
     keybinds:place_item('Сера Сульфурона', 32)
     keybinds:place_item('Сапфир маны', 33)
     keybinds:place_spell('Снятие проклятия', 34)
@@ -63,7 +57,7 @@ function BHelper.modules.mage.default:place()
     keybinds:place_spell('Магическая концентрация', 44)
     keybinds:place_spell('Усиление магии', 45)
     keybinds:place_spell('Раскаленный доспех', 46)
-    keybinds:place_spell('Портал в Даларан', 47)
+    keybinds:place_spell('Чародейская гениальность', 47)
 end
 
 function BHelper.modules.mage.default:execute()
@@ -104,7 +98,7 @@ function BHelper.modules.mage.default:rotation_single()
         return keybinds:show_spell('Огненная глыба')
     end
 
-    if ((target:aura('Живая бомба', true) == 0) and (not player:has_heroism_buff()) and
+    if ((target:aura('Живая бомба', true) < 2) and (not player:has_heroism_buff()) and
         ((target:name() ~= 'Принц Келесет')) and (player:can_cast_on_enemy('Живая бомба'))) then
         return keybinds:show_spell('Живая бомба')
     end
@@ -139,18 +133,21 @@ function BHelper.modules.mage.default:rotation_single()
 end
 
 function BHelper.modules.mage.default:rotation_multiple()
+    if ((target:aura('Живая бомба', true) == 0) and (not player:has_heroism_buff()) and
+        ((target:name() ~= 'Принц Келесет')) and (player:can_cast_on_enemy('Живая бомба'))) then
+        return keybinds:show_spell('Живая бомба')
+    end
+
     if (player:can_cast_on_point('Огненный столб')) then
         return keybinds:show_spell('Огненный столб')
     end
 end
 
-function BHelper.modules.mage.default:UNIT_SPELLCAST_SUCCEEDED(unit_id, spellName)
-    if (unit_id ~= 'player') then return end
-
+function BHelper.modules.mage.default:spell_cast_start(spellName)
     if (spellName == 'Ожог') then
         cooldown.scorch = true
-        timers:create(1, function() cooldown.scorch = false end, 'scorch')
+        timers:create(2, function() cooldown.scorch = false end, 'scorch')
     end
 end
 
-function BHelper.modules.mage.default:PLAYER_REGEN_ENABLED() player:equip_set('BM') end
+function BHelper.modules.mage.default:combat_stop() player:equip_set('BM') end

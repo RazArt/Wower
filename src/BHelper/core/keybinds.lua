@@ -1,8 +1,8 @@
 BHelper.keybinds = {}
 
-local core = {}
-local keybinds = {}
-local timers = {}
+local core = nil
+local keybinds = nil
+local timers = nil
 
 local binds = {}
 local base_frame = CreateFrame('Frame')
