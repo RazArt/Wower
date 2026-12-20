@@ -1,1 +1,2 @@
-
+local _, BH = ...
+local vars = nil

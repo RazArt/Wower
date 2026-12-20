@@ -1,12 +1,4 @@
-BHelper.threat = {}
-
-local player = nil
-local pool = nil
-
-function BHelper.threat:namespace_init()
-    player = BHelper.player
-    pool = BHelper.pool
-end
+local _, BH = ...
 
 local threat_list = {}
 local units_ID = {{}, {}}
@@ -22,21 +14,18 @@ for i = 1, 40 do
     table.insert(units_ID[2], format('raidpet%d', (i <= 40) and i or (i - 40)))
 end
 
-function BHelper.threat:get_tank_GUID() return
-    ((threat_list[1]) and (threat_list[1].guid)) and threat_list[1].guid or '' end
+function BH.threat:get_tank_GUID() return ((threat_list[1]) and (threat_list[1].guid)) and threat_list[1].guid or '' end
 
-function BHelper.threat:get_DD_GUID() return ((threat_list[2]) and (threat_list[2].guid)) and threat_list[2].guid or '' end
+function BH.threat:get_DD_GUID() return ((threat_list[2]) and (threat_list[2].guid)) and threat_list[2].guid or '' end
 
-function BHelper.threat:get_DD_threat()
-    return ((threat_list[2]) and (threat_list[2].threat)) and threat_list[2].threat or 0
-end
+function BH.threat:get_DD_threat() return ((threat_list[2]) and (threat_list[2].threat)) and threat_list[2].threat or 0 end
 
-function BHelper.threat:update()
-    for i = #threat_list, 1, -1 do pool:release(threat_list[i], 'threat', true) end
+function BH.threat:update()
+    for i = #threat_list, 1, -1 do BH.pool:release(threat_list[i], 'threat', true) end
     wipe(threat_list)
 
-    if (not player:on_combat()) then return false end
-    if (not player:can_target_attack()) then return false end
+    if (not BH.player:on_combat()) then return false end
+    if (not BH.player:can_target_attack()) then return false end
 
     local is_party = GetNumPartyMembers() > 0
     local is_raid = GetNumRaidMembers() > 0
@@ -48,7 +37,7 @@ function BHelper.threat:update()
         if (unit_GUID) then
             local _, _, threat_pct = UnitDetailedThreatSituation(units_ID[i], 'target')
             if ((threat_pct) and (type(threat_pct) == 'number')) then
-                local unit_info = pool:fetch('threat')
+                local unit_info = BH.pool:fetch('threat')
                 unit_info.guid = unit_GUID
                 unit_info.threat = threat_pct
                 threat_list[#threat_list + 1] = unit_info
@@ -62,8 +51,8 @@ function BHelper.threat:update()
     -- for i = 1, #threat_list do
     --     if ((threat_list[i]) and (threat_list[i].guid) and (threat_list[i].threat)) then
     --         print(i, threat_list[i].guid, threat_list[i].threat,
-    --               (threat_list[i].guid == player.GUID()) and '<<<<<<<<<<<< YOU' or '')
+    --               (threat_list[i].guid == BH.player.GUID()) and '<<<<<<<<<<<< YOU' or '')
     --     end
     -- end
-    -- print(player:has_stable_threat())
+    -- print(BH.player:has_stable_threat())
 end

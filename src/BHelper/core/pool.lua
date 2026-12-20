@@ -1,9 +1,9 @@
-BHelper.pool = {}
+local _, BH = ...
 
 local pools = {}
 local max_pool_size = 200
 
-function BHelper.pool:fetch(tag)
+function BH.pool:fetch(tag)
     tag = tag or 'default'
 
     local pool = pools[tag]
@@ -23,7 +23,7 @@ function BHelper.pool:fetch(tag)
     return {}
 end
 
-function BHelper.pool:release(obj, tag, no_clear)
+function BH.pool:release(obj, tag, no_clear)
     tag = tag or 'default'
 
     local pool = pools[tag]
@@ -46,7 +46,7 @@ function BHelper.pool:release(obj, tag, no_clear)
     return true
 end
 
--- function BHelper.pool:print(obj, sep)
+-- function BH.pool:print(obj, sep)
 --     sep = sep or ''
 --     for k, v in pairs(obj) do
 --         print(sep, '"', type(v), '"', k, '=>', v)
@@ -54,17 +54,17 @@ end
 --     end
 -- end
 
--- function BHelper.pool:test()
+-- function BH.pool:test()
 --     local test = {}
 --     for i = 1, 1000 do
---         local test2 = BHelper.pool:fetch('threat')
+--         local test2 = BH.pool:fetch('threat')
 --         test2.guid = 'asdgsedfghserh'
 --         test2.threat = 75
 --         table.insert(test, test2)
 --     end
 
 --     print('---------')
---     BHelper.pool:print(test)
+--     BH.pool:print(test)
 --     print('---------')
 
 --     for i = 1, #test do pool:release(test[i], 'threat', true) end

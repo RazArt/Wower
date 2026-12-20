@@ -1,17 +1,7 @@
-BHelper.keybinds = {}
-
-local core = nil
-local keybinds = nil
-local timers = nil
+local _, BH = ...
 
 local binds = {}
 local base_frame = CreateFrame('Frame')
-
-function BHelper.keybinds:namespace_init()
-    core = BHelper.core
-    keybinds = BHelper.keybinds
-    timers = BHelper.timers
-end
 
 local function get_bind_index(group, name)
     for i = 1, #binds do if ((binds[i].group == group) and (binds[i].name == name)) then return i end end
@@ -29,8 +19,8 @@ local function get_bind_string(key, modifier)
 end
 
 local function bind(group, name, key)
-    if (core:combat()) then
-        timers:create(1, function() bind(group, name, key) end)
+    if (BH.core:combat()) then
+        BH.timers:create(1, function() bind(group, name, key) end)
         return false
     end
 
@@ -52,8 +42,8 @@ local function bind(group, name, key)
 end
 
 local function place(group, name, slot)
-    if (core:combat()) then
-        timers:create(1, function() place(group, name, slot) end)
+    if (BH.core:combat()) then
+        BH.timers:create(1, function() place(group, name, slot) end)
         return false
     end
 
@@ -73,7 +63,7 @@ local function show(num, r, g, b)
     base_frame.frame[num].texture:SetTexture((r or 0) / 255, (g or 0) / 255, (b or 0) / 255)
     base_frame.frame[num]:Show()
 
-    timers:create(core:get_update_time(), function() base_frame.frame[num]:Hide() end, 'keybinds_hide_' .. num)
+    BH.timers:create(BH.core:get_update_time(), function() base_frame.frame[num]:Hide() end, 'keybinds_hide_' .. num)
     return true
 end
 
@@ -87,20 +77,20 @@ local function show_bind(num, group, name)
     return show(num, 44, binds[index].key, binds[index].modifier)
 end
 
-function BHelper.keybinds:rebind()
+function BH.keybinds:rebind()
     ClearOverrideBindings(base_frame)
     for i = 1, #binds do
         binds[i].name = nil
         binds[i].group = nil
     end
 
-    keybinds:bind_spells()
-    keybinds:bind_macros()
-    keybinds:bind_items()
+    BH.keybinds:bind_spells()
+    BH.keybinds:bind_macros()
+    BH.keybinds:bind_items()
 end
 
-function BHelper.keybinds:bind_spell(name, key) return bind('spell', name, key) end
-function BHelper.keybinds:bind_spells()
+function BH.keybinds:bind_spell(name, key) return bind('spell', name, key) end
+function BH.keybinds:bind_spells()
     for _, spellbook in pairs({BOOKTYPE_SPELL, BOOKTYPE_PET}) do
         for i = 1, 255 do
             local name, rank = GetSpellName(i, spellbook)
@@ -111,16 +101,16 @@ function BHelper.keybinds:bind_spells()
     end
 end
 
-function BHelper.keybinds:bind_macro(name, key) return bind('macro', name, key) end
-function BHelper.keybinds:bind_macros()
+function BH.keybinds:bind_macro(name, key) return bind('macro', name, key) end
+function BH.keybinds:bind_macros()
     for i = 54, 1, -1 do
         local name = GetMacroInfo(i)
         if (name) then bind('macro', name) end
     end
 end
 
-function BHelper.keybinds:bind_item(name, key) return bind('item', name, key) end
-function BHelper.keybinds:bind_items()
+function BH.keybinds:bind_item(name, key) return bind('item', name, key) end
+function BH.keybinds:bind_items()
     for i = 1, 20 do
         local item_id = GetInventoryItemID('player', i)
         if ((item_id) and (GetItemSpell(item_id))) then
@@ -139,27 +129,27 @@ function BHelper.keybinds:bind_items()
     end
 end
 
-function BHelper.keybinds:place_spell(name, slot) return place('spell', name, slot) end
+function BH.keybinds:place_spell(name, slot) return place('spell', name, slot) end
 
-function BHelper.keybinds:place_macro(name, slot) return place('macro', name, slot) end
+function BH.keybinds:place_macro(name, slot) return place('macro', name, slot) end
 
-function BHelper.keybinds:place_item(name, slot) return place('item', name, slot) end
+function BH.keybinds:place_item(name, slot) return place('item', name, slot) end
 
-function BHelper.keybinds:show_pet(can_attack) return show(1, 56, can_attack) end
+function BH.keybinds:show_pet(can_attack) return show(1, 56, can_attack) end
 
-function BHelper.keybinds:show_click() return show(2, 56) end
+function BH.keybinds:show_click() return show(2, 56) end
 
-function BHelper.keybinds:show_spell(name) return show_bind(3, 'spell', name) end
+function BH.keybinds:show_spell(name) return show_bind(3, 'spell', name) end
 
-function BHelper.keybinds:show_macro(name) return show_bind(3, 'macro', name) end
+function BH.keybinds:show_macro(name) return show_bind(3, 'macro', name) end
 
-function BHelper.keybinds:show_item(name) return show_bind(3, 'item', name) end
+function BH.keybinds:show_item(name) return show_bind(3, 'item', name) end
 
-function BHelper.keybinds:show_attack(name) return show_bind(4, 'spell', name) end
+function BH.keybinds:show_attack(name) return show_bind(4, 'spell', name) end
 
-function BHelper.keybinds:show_help_spell(name) return show_bind(5, 'spell', name) end
+function BH.keybinds:show_help_spell(name) return show_bind(5, 'spell', name) end
 
-function BHelper.keybinds:show_help_macro(name) return show_bind(5, 'macro', name) end
+function BH.keybinds:show_help_macro(name) return show_bind(5, 'macro', name) end
 
 local function init()
     local count = 1

@@ -1,84 +1,75 @@
-local auras = BHelper.auras
-local core = BHelper.core
-local keybinds = BHelper.keybinds
-local macros = BHelper.macros
-local modules = BHelper.modules
-local pet = BHelper.pet
-local player = BHelper.player
-local target = BHelper.target
-local threat = BHelper.threat
-local timers = BHelper.timers
-local module = BHelper.modules.paladin
-
+local _, BH = ...
 local vars = nil
 
-function BHelper.modules.paladin.default:init()
+function BH.modules.paladin.default:init()
     vars = self.vars
 
     if (not vars.JoW) then vars.JoW = true end
     if (not vars.JoL) then vars.JoL = false end
 end
 
-function BHelper.modules.paladin.default:macros()
-    macros:create('JoW', '#showtooltip Правосудие мудрости\n/bh tv JoL\n/bh tv JoW')
+function BH.modules.paladin.default:macros()
+    BH.macros:create('JoW', '#showtooltip Правосудие мудрости\n/bh tv JoL\n/bh tv JoW')
 end
 
-function BHelper.modules.paladin.default:execute()
-    if ((player:aura('Печать повиновения') == 0) and
-        (player:can_cast('Печать повиновения'))) then
-        return keybinds:show_spell('Печать повиновения')
+function BH.modules.paladin.default:execute()
+    if ((BH.player:aura('Печать повиновения') == 0) and
+        (BH.player:can_cast('Печать повиновения'))) then
+        return BH.keybinds:show_spell('Печать повиновения')
     end
 
-    if ((player:aura('Боевой крик') == 0) and
-        (player:aura('Благословение могущества') == 0) and
-        (player:aura('Великое благословение могущества') == 0) and
-        (player:can_cast('Благословение могущества'))) then
-        return keybinds:show_spell('Благословение могущества')
+    if ((BH.player:aura('Боевой крик') == 0) and
+        (BH.player:aura('Благословение могущества') == 0) and
+        (BH.player:aura('Великое благословение могущества') == 0) and
+        (BH.player:can_cast('Благословение могущества'))) then
+        return BH.keybinds:show_spell('Благословение могущества')
     end
 
-    if ((player:health_on_percent() < 20) and player:can_cast('Вспышка Света')) then
-        return keybinds:show_spell('Вспышка Света')
+    if ((BH.player:health_on_percent() < 20) and BH.player:can_cast('Вспышка Света')) then
+        return BH.keybinds:show_spell('Вспышка Света')
     end
 
-    if ((player:health_on_percent() < 40) and player:can_cast('Свет небес')) then
-        return keybinds:show_spell('Свет небес')
+    if ((BH.player:health_on_percent() < 40) and BH.player:can_cast('Свет небес')) then
+        return BH.keybinds:show_spell('Свет небес')
     end
 end
 
-function BHelper.modules.paladin.default:rotation_single()
-    if (player:can_cast_on_enemy('Правосудие мудрости') and (vars.JoW)) then
-        return keybinds:show_spell('Правосудие мудрости')
+function BH.modules.paladin.default:rotation_single()
+    if (BH.player:can_cast_on_enemy('Правосудие мудрости') and (vars.JoW)) then
+        return BH.keybinds:show_spell('Правосудие мудрости')
     end
 
-    if (player:can_cast_on_enemy('Правосудие света') and (vars.JoL)) then
-        return keybinds:show_spell('Правосудие света')
+    if (BH.player:can_cast_on_enemy('Правосудие света') and (vars.JoL)) then
+        return BH.keybinds:show_spell('Правосудие света')
     end
 
-    if (player:can_cast('Божественная буря')) then
-        return keybinds:show_spell('Божественная буря')
+    if (BH.player:can_cast('Божественная буря')) then
+        return BH.keybinds:show_spell('Божественная буря')
     end
 
-    if (player:can_cast_on_enemy('Удар воина света')) then
-        return keybinds:show_spell('Удар воина света')
+    if (BH.player:can_cast_on_enemy('Удар воина света')) then
+        return BH.keybinds:show_spell('Удар воина света')
     end
 
-    if (player:can_cast_on_enemy('Молот гнева')) then return keybinds:show_spell('Молот гнева') end
+    if (BH.player:can_cast_on_enemy('Молот гнева')) then
+        return BH.keybinds:show_spell('Молот гнева')
+    end
 
-    -- if (player:can_cast('Освящение', true)) then
-    --     return keybinds:show_spell('Освящение')
+    -- if (BH.player:can_cast('Освящение', true)) then
+    --     return BH.keybinds:show_spell('Освящение')
     -- end
 
-    if ((player:aura('Искусство войны') > 0) and (player:can_cast_on_enemy('Экзорцизм'))) then
-        return keybinds:show_spell('Экзорцизм')
+    if ((BH.player:aura('Искусство войны') > 0) and (BH.player:can_cast_on_enemy('Экзорцизм'))) then
+        return BH.keybinds:show_spell('Экзорцизм')
     end
 
-    -- if (player:can_cast('Гнев небес')) then
-    --     return keybinds:show_spell('Гнев небес')
+    -- if (BH.player:can_cast('Гнев небес')) then
+    --     return BH.keybinds:show_spell('Гнев небес')
     -- end
 end
 
-function BHelper.modules.paladin.default:rotation_multiple()
-    if (player:can_cast('Освящение', true)) then return keybinds:show_spell('Освящение') end
+function BH.modules.paladin.default:rotation_multiple()
+    if (BH.player:can_cast('Освящение', true)) then return BH.keybinds:show_spell('Освящение') end
 
-    return BHelper.modules.paladin.default:rotation_single()
+    return BH.modules.paladin.default:rotation_single()
 end

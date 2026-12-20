@@ -1,4 +1,4 @@
-BHelper.modules = {}
+local _, BH = ...
 
 local function module_init(profiles)
     profiles = profiles or {'default'}
@@ -17,19 +17,19 @@ local function module_init(profiles)
 end
 
 local function init()
-    BHelper.modules.deathknight = module_init({'default', 'damage'})
-    BHelper.modules.druid = module_init({'default', 'balance'})
-    BHelper.modules.hunter = module_init()
-    BHelper.modules.mage = module_init()
-    BHelper.modules.paladin = module_init({'default', 'proto'})
-    BHelper.modules.priest = module_init()
-    BHelper.modules.rogue = module_init()
-    BHelper.modules.shaman = module_init()
-    BHelper.modules.warlock = module_init()
-    BHelper.modules.warrior = module_init({'default', 'proto'})
+    BH.modules.deathknight = module_init({'default', 'damage'})
+    BH.modules.druid = module_init({'default', 'balance'})
+    BH.modules.hunter = module_init()
+    BH.modules.mage = module_init()
+    BH.modules.paladin = module_init({'default', 'proto'})
+    BH.modules.priest = module_init()
+    BH.modules.rogue = module_init()
+    BH.modules.shaman = module_init()
+    BH.modules.warlock = module_init()
+    BH.modules.warrior = module_init({'default', 'proto'})
 
-    BHelper.modules.auction = module_init()
-    BHelper.modules.crafting = module_init()
-    BHelper.modules.mailbox = module_init()
+    BH.modules.auction = module_init()
+    BH.modules.crafting = module_init()
+    BH.modules.mailbox = module_init()
 end
 init()

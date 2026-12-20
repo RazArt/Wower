@@ -1,8 +1,4 @@
-BHelper.timers = {}
-
-local pool = nil
-
-function BHelper.timers:namespace_init() pool = BHelper.pool end
+local _, BH = ...
 
 local timers = {}
 
@@ -12,7 +8,7 @@ local function update(elapsed)
         if timers[i].time >= timers[i].count then
             local func = timers[i].func
             if (not timers[i].repeating) then
-                pool:release(timers[i], 'timer', true)
+                BH.pool:release(timers[i], 'timer', true)
                 table.remove(timers, i)
             else
                 timers[i].time = 0
@@ -22,17 +18,17 @@ local function update(elapsed)
     end
 end
 
-function BHelper.timers:delete(name)
+function BH.timers:delete(name)
     name = (name) and name:lower() or ''
     for i = #timers, 1, -1 do if (timers[i].name == name) then table.remove(timers, i) end end
 end
 
-function BHelper.timers:create(count, func, name, repeating)
+function BH.timers:create(count, func, name, repeating)
     name = (name) and name:lower() or ''
 
     if (name ~= '') then for i = #timers, 1, -1 do if (timers[i].name == name) then table.remove(timers, i) end end end
 
-    local timer = pool:fetch('timer')
+    local timer = BH.pool:fetch('timer')
     timer.time = 0
     timer.count = count
     timer.func = func

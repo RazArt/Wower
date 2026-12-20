@@ -1,4 +1,6 @@
-function BHelper.modules.auction.default:init()
+local _, BH = ...
+
+function BH.modules.auction.default:init()
     self.vars.open = false
     self.vars.page = 0
     self.vars.change_page = true
@@ -15,53 +17,53 @@ function BHelper.modules.auction.default:init()
     self:register_event('AUCTION_HOUSE_SHOW')
     self:register_event('AUCTION_HOUSE_CLOSED')
 
-    BHelper.core.action:set('step_1')
+    BH.core.action:set('step_1')
 end
 
-function BHelper.modules.auction.default:step_1()
-    if (self.vars.open == false) then BHelper.keybinds:show_spell(13, false, false, true) end
+function BH.modules.auction.default:step_1()
+    if (self.vars.open == false) then BH.keybinds:show_spell(13, false, false, true) end
 end
 
-function BHelper.modules.auction.default:open_click()
+function BH.modules.auction.default:open_click()
     if (self.vars.open == true) then return end
     self.vars.open = true
     SendChatMessage('.i au', 'SAY')
 end
 
-function BHelper.modules.auction.default:AUCTION_HOUSE_show_spell()
+function BH.modules.auction.default:AUCTION_HOUSE_show_spell()
     SortAuctionItems('list', 'bid')
-    BHelper.core.action:set('step_2')
-    BHelper.core:add_cooldown(2)
+    BH.core.action:set('step_2')
+    BH.core:add_cooldown(2)
 end
 
-function BHelper.modules.auction.default:step_2()
-    if (not self.vars.open) then BHelper.core.action:set('step_1') end
+function BH.modules.auction.default:step_2()
+    if (not self.vars.open) then BH.core.action:set('step_1') end
 
     if (CanSendAuctionQuery() == 1) then
         QueryAuctionItems(self.vars.item_list[self.vars.item_num][1], 0, 0, 0, 0, 0, self.vars.page, false, 0, 0)
-        BHelper.core.action:set('step_3')
-        BHelper.core:add_cooldown(1)
+        BH.core.action:set('step_3')
+        BH.core:add_cooldown(1)
     end
 end
 
-function BHelper.modules.auction.default:AUCTION_ITEM_LIST_UPDATE()
+function BH.modules.auction.default:AUCTION_ITEM_LIST_UPDATE()
     if (self._route == 'step_3') then self.vars.list_updated = true end
 end
 
-function BHelper.modules.auction.default:step_3()
-    if (not self.vars.open) then BHelper.core.action:set('step_1') end
+function BH.modules.auction.default:step_3()
+    if (not self.vars.open) then BH.core.action:set('step_1') end
 
     if (self.vars.list_updated == true) then
         local batch = GetNumAuctionItems('list')
         self.vars.list_updated = false
         self.vars.lot_index = batch
         if (batch > 0) then
-            BHelper.core.action:set('step_4')
+            BH.core.action:set('step_4')
         else
             if (self.vars.item_num < #self.vars.item_list) then
                 self.vars.item_num = self.vars.item_num + 1
                 self.vars.page = 0
-                BHelper.core.action:set('step_2')
+                BH.core.action:set('step_2')
             else
                 CloseAuctionHouse()
                 self.parent.core.action:set('mailbox', self)
@@ -70,14 +72,14 @@ function BHelper.modules.auction.default:step_3()
     end
 end
 
-function BHelper.modules.auction.default:step_4()
-    if (not self.vars.open) then BHelper.core.action:set('step_1') end
-    if (self.vars.click_wait == true) then BHelper.keybinds:show_spell(6, false, false, true) end
+function BH.modules.auction.default:step_4()
+    if (not self.vars.open) then BH.core.action:set('step_1') end
+    if (self.vars.click_wait == true) then BH.keybinds:show_spell(6, false, false, true) end
 
     if (self.vars.lot_index > 0) then
         local name, _, count, _, _, _, _, _, buyoutPrice, _, _, owner, sold = GetAuctionItemInfo('list',
                                                                                                  self.vars.lot_index)
-        if ((name == self.vars.item_list[self.vars.item_num][1]) and (BHelper.player:name() ~= owner) and
+        if ((name == self.vars.item_list[self.vars.item_num][1]) and (BH.player:name() ~= owner) and
             (GetMoney() > buyoutPrice) and (buyoutPrice > 0) and (sold == 0) and
             (buyoutPrice / count <= self.vars.item_list[self.vars.item_num][2])) then
             self.vars.buyout_price = buyoutPrice
@@ -89,19 +91,17 @@ function BHelper.modules.auction.default:step_4()
     else
         if (self.vars.change_page) then self.vars.page = self.vars.page + 1 end
         self.vars.change_page = true
-        BHelper.core.action:set('step_2')
+        BH.core.action:set('step_2')
     end
 end
 
-function BHelper.modules.auction.default:buy_click()
+function BH.modules.auction.default:buy_click()
     if (self.vars.click_wait == false) then return end
 
     self.vars.click_wait = false
     PlaceAuctionBid('list', self.vars.lot_index, self.vars.buyout_price)
     self.vars.lot_index = self.vars.lot_index - 1
-    BHelper.core:add_cooldown(1)
+    BH.core:add_cooldown(1)
 end
 
-function BHelper.modules.auction.default:AUCTION_HOUSE_CLOSED()
-    self.vars.open = false
-end
+function BH.modules.auction.default:AUCTION_HOUSE_CLOSED() self.vars.open = false end

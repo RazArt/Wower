@@ -1,36 +1,51 @@
-BHelper = {}
+local _, BH = ...
 
-function BHelper:commands(msg)
+BH.core = {module = {}, profile = {}, action = {}}
+BH.auras = {}
+BH.DB = {}
+BH.events = {}
+BH.icons = {}
+BH.keybinds = {}
+BH.macros = {}
+BH.modules = {}
+BH.pet = {}
+BH.player = {}
+BH.pool = {}
+BH.target = {}
+BH.threat = {}
+BH.timers = {}
+
+function BH:commands(msg)
     msg = msg .. '\n'
     local args = {}
 
     for arg in string.gmatch(msg, '([^%s]+)') do table.insert(args, arg) end
 
     if (args[1] == 'start') then
-        BHelper.core:start()
+        BH.core:start()
     elseif (args[1] == 'stop') then
-        BHelper.core:stop()
+        BH.core:stop()
     elseif (args[1] == 'tv') then
-        BHelper.core:toggle_var(args[2])
+        BH.core:toggle_var(args[2])
     elseif (args[1] == 'sv') then
-        BHelper.core:set_var(args[2], args[3])
+        BH.core:set_var(args[2], args[3])
     elseif (args[1] == 'sm') then
-        BHelper.core.module:set(args[2])
+        BH.core.module:set(args[2])
     elseif (args[1] == 'sp') then
-        BHelper.core.profile:set(args[2])
+        BH.core.profile:set(args[2])
     elseif (args[1] == 'sa') then
-        BHelper.core.action:set(args[2])
+        BH.core.action:set(args[2])
     elseif (args[1] == 'r') then
-        BHelper.core:reload()
+        BH.core:reload()
     elseif (args[1] == 'l') then
-        BHelper.core:locked_toggle()
+        BH.core:locked_toggle()
     elseif (args[1] == 'c') then
         if (not args[2]) then args[2] = 0.2 end
-        BHelper.core:add_cooldown(tonumber(args[2]))
+        BH.core:add_cooldown(tonumber(args[2]))
     else
-        BHelper.core:print('Неизвестная команда')
+        BH.core:print('Неизвестная команда')
     end
 end
 
 SLASH_BHELPER1, SLASH_BHELPER2 = '/bhelper', '/bh'
-SlashCmdList['BHELPER'] = function(message) BHelper:commands(message) end
+SlashCmdList['BHELPER'] = function(message) BH:commands(message) end

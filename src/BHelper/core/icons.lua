@@ -1,10 +1,10 @@
-BHelper.icons = {}
+local _, BH = ...
 
 local base = CreateFrame('Frame')
 local groups = {}
 local icons = {}
 
-function BHelper.icons:add(name, width, height, texture)
+function BH.icons:add(name, width, height, texture)
     local icon = CreateFrame('Frame', nil, base)
     local base_width, base_height = base:GetSize()
 
@@ -29,7 +29,7 @@ function BHelper.icons:add(name, width, height, texture)
     print(#icons)
 end
 
-function BHelper.icons:init()
+local function init()
     -- base:SetSize(0, 0)
     -- base:SetFrameStrata('tooltip')
     -- base:SetPoint('center', UIParent, 'center', 0, -160)
@@ -48,7 +48,8 @@ function BHelper.icons:init()
     -- end)
     -- base:Hide()
 end
--- function BHelper.icons:init()
+init()
+-- function BH.icons:init()
 --     self.state_frame = CreateFrame('Frame')
 --     self.state_frame:SetSize(50, 50)
 --     self.state_frame:SetFrameStrata('tooltip')
@@ -58,4 +59,4 @@ end
 --     self.state_frame.texture:SetTexture('Interface\\AddOns\\BHelper\\textures\\warning.tga')
 --     self.state_frame:Hide()
 -- end
-BHelper.icons:init()
+

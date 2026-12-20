@@ -1,4 +1,4 @@
-BHelper.DB = {}
+local _, BH = ...
 
 local DB = nil
 local talent_group = 1
@@ -8,7 +8,7 @@ local profile = nil
 local profile_settings = nil
 local profile_vars = nil
 
-function BHelper.DB:recache()
+function BH.DB:recache()
     DB = nil
     talent_group = GetActiveTalentGroup() or 1
     module_name = nil
@@ -22,7 +22,7 @@ local function correct_name(name)
     return ((name) and (type(name) == 'string') and (string.match(name, "%a+") == name) and (string.len(name) <= 20))
 end
 
-function BHelper.DB:DB()
+function BH.DB:DB()
     if (DB) then return DB end
     if ((not BHelperDB) or (type(BHelperDB) ~= 'table')) then BHelperDB = {} end
     if ((not BHelperDB[talent_group]) or (type(BHelperDB[talent_group]) ~= 'table')) then
@@ -32,7 +32,7 @@ function BHelper.DB:DB()
     return DB
 end
 
-function BHelper.DB:module_name(name)
+function BH.DB:module_name(name)
     local DB = self:DB()
     if ((name) and (correct_name(name))) then
         name = name:lower()
@@ -44,7 +44,7 @@ function BHelper.DB:module_name(name)
     return module_name
 end
 
-function BHelper.DB:profile_name(name)
+function BH.DB:profile_name(name)
     local DB = self:DB()
     if ((name) and (correct_name(name))) then
         name = name:lower()
@@ -56,7 +56,7 @@ function BHelper.DB:profile_name(name)
     return profile_name
 end
 
-function BHelper.DB:profile()
+function BH.DB:profile()
     if (profile) then return profile end
     local DB = self:DB()
     local module_name = self:module_name(name)
@@ -72,7 +72,7 @@ function BHelper.DB:profile()
     return profile
 end
 
-function BHelper.DB:profile_settings()
+function BH.DB:profile_settings()
     if (profile_settings) then return profile_settings end
     local profile = self:profile()
     if ((not profile.settings) or (type(profile.settings) ~= 'table')) then profile.settings = {} end
@@ -80,7 +80,7 @@ function BHelper.DB:profile_settings()
     return profile_settings
 end
 
-function BHelper.DB:profile_vars()
+function BH.DB:profile_vars()
     if (profile_vars) then return profile_vars end
     local profile = self:profile()
     if ((not profile.vars) or (type(profile.vars) ~= 'table')) then profile.vars = {} end

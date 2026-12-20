@@ -1,7 +1,7 @@
-BHelper.auras = {}
+local _, BH = ...
 
 local filters = {'HARMFUL', 'HELPFUL'}
-function BHelper.auras:get(unit_id, aura, cast_by_player)
+function BH.auras:get(unit_id, aura, cast_by_player)
     unit_id = unit_id:lower()
     aura = (type(aura) == 'string') and aura:lower() or aura
     cast_by_player = (cast_by_player) and '|PLAYER' or ''
