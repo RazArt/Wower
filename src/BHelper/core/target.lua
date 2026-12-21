@@ -1,8 +1,34 @@
 local _, BH = ...
 
-function BH.target:exist() return (UnitExists('target')) and true or false end
+local exists, name, GUID, ID, is_player, is_boss, should_evade
 
-function BH.target:name() return BH.target._name end
+function BH.target:reload()
+    exists = (UnitExists('target')) and true or false
+
+    name = (UnitName('target')) and (UnitName('target'):lower()) or ''
+
+    GUID = (UnitGUID('target')) or ''
+
+    ID = 0
+    if ((GUID ~= '') and (tonumber(GUID:sub(5, 5), 16) % 8 == 3)) then ID = tonumber(GUID:sub(-10, -7), 16) end
+
+    is_player = (UnitIsPlayer('target')) and true or false
+
+    is_boss = ((UnitClassification('target') == 'worldboss') or (UnitLevel('target') == -1)) and true or false
+
+    should_evade = true
+    if (string.find(name, 'манекен')) then should_evade = false end
+    if (name == 'Кровавая королева Лана\'тель') then should_evade = false end
+    if (name == 'Леди Смертный Шепот') then should_evade = false end
+end
+
+function BH.target:exist() return exists end
+
+function BH.target:name() return name end
+
+function BH.target:GUID() return GUID end
+
+function BH.target:ID() return ID end
 
 function BH.target:alive() return (not UnitIsDeadOrGhost('target')) and true or false end
 
@@ -34,18 +60,11 @@ function BH.target:is_enemy() return (UnitCanAttack('player', 'target')) and tru
 
 function BH.target:is_friend() return (UnitCanAssist('player', 'target')) and true or false end
 
-function BH.target:is_player() return (UnitIsPlayer('target')) and true or false end
+function BH.target:is_player() return is_player end
 
-function BH.target:is_boss()
-    return ((UnitClassification('target') == 'worldboss') or (UnitLevel('target') == -1)) and true or false
-end
+function BH.target:is_boss() return is_boss end
 
-function BH.target:should_evade()
-    if (string.find(BH.target:name():lower(), 'манекен')) then return false end
-    if (BH.target:name() == 'Кровавая королева Лана\'тель') then return false end
-    if (BH.target:name() == 'Леди Смертный Шепот') then return false end
-    return true
-end
+function BH.target:should_evade() return should_evade end
 
 function BH.target:me_on_target()
     if (not BH.target:is_enemy()) then return false end

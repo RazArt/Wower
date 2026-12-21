@@ -2,7 +2,7 @@ local _, BH = ...
 
 local events = CreateFrame('Frame')
 
-function BH.events:PLAYER_ENTERING_WORLD()
+function BH.events:PLAYER_LOGIN()
     BH.core:reload()
 
     BH.timers:create(0.5, function() BH.threat:update() end, 'threat_update', true)
@@ -24,37 +24,34 @@ end
 
 function BH.events:ACTIVE_TALENT_GROUP_CHANGED() BH.timers:create(1, function() BH.core:reload() end, 'reload') end
 
-function BH.events:PLAYER_TARGET_CHANGED() BH.target._name = (UnitName('target')) or '' end
+function BH.events:PLAYER_TARGET_CHANGED() BH.target:reload() end
 
-function BH.events:PLAYER_REGEN_DISABLED()
-    if (BH.core.profile:get().combat_start) then BH.core.profile:get():combat_start() end
-end
+function BH.events:PLAYER_REGEN_DISABLED() BH.core.action:execute('combat_start') end
 
-function BH.events:PLAYER_REGEN_ENABLED()
-    if (BH.core.profile:get().combat_stop) then BH.core.profile:get():combat_stop() end
-end
+function BH.events:PLAYER_REGEN_ENABLED() BH.core.action:execute('combat_stop') end
 
 function BH.events:UNIT_SPELLCAST_START(unit_id, spellName)
     if (unit_id ~= 'player') then return end
-    if (BH.core.profile:get().spell_cast_start) then BH.core.profile:get():spell_cast_start(spellName) end
+    BH.core.action:execute('spell_cast_start', spellName)
 end
 
 function BH.events:UNIT_SPELLCAST_SUCCEEDED(unit_id, spellName)
     if (unit_id ~= 'player') then return end
-    if (BH.core.profile:get().spell_cast_succeeded) then BH.core.profile:get():spell_cast_succeeded(spellName) end
+    BH.core.action:execute('spell_cast_succeeded', spellName)
 end
 
 local function init()
     events:SetScript('OnEvent', function(_, event, ...) BH.events[event](BH.events, ...) end)
 
-    events:RegisterEvent('PLAYER_ENTERING_WORLD')
+    events:RegisterEvent('PLAYER_LOGIN')
 
     events:RegisterEvent('ACTIVE_TALENT_GROUP_CHANGED')
-    events:RegisterEvent('PLAYER_TARGET_CHANGED')
     events:RegisterEvent('SPELLS_CHANGED')
     events:RegisterEvent('UPDATE_MACROS')
     events:RegisterEvent('PLAYER_EQUIPMENT_CHANGED')
     events:RegisterEvent('UNIT_INVENTORY_CHANGED')
+
+    events:RegisterEvent('PLAYER_TARGET_CHANGED')
 
     events:RegisterEvent('PLAYER_REGEN_DISABLED')
     events:RegisterEvent('PLAYER_REGEN_ENABLED')

@@ -33,7 +33,7 @@ function BH.DB:DB()
 end
 
 function BH.DB:module_name(name)
-    local DB = self:DB()
+    local DB = BH.DB:DB()
     if ((name) and (correct_name(name))) then
         name = name:lower()
         DB.module_name = name
@@ -45,7 +45,7 @@ function BH.DB:module_name(name)
 end
 
 function BH.DB:profile_name(name)
-    local DB = self:DB()
+    local DB = BH.DB:DB()
     if ((name) and (correct_name(name))) then
         name = name:lower()
         DB.profile_name = name
@@ -58,9 +58,9 @@ end
 
 function BH.DB:profile()
     if (profile) then return profile end
-    local DB = self:DB()
-    local module_name = self:module_name(name)
-    local profile_name = self:profile_name(name)
+    local DB = BH.DB:DB()
+    local module_name = BH.DB:module_name(name)
+    local profile_name = BH.DB:profile_name(name)
     if ((not module_name) or (not profile_name)) then return nil end
     if ((not DB.modules) or (type(DB.modules) ~= 'table')) then DB.modules = {} end
     if ((not DB.modules[module_name]) or (type(DB.modules[module_name]) ~= 'table')) then
@@ -74,7 +74,7 @@ end
 
 function BH.DB:profile_settings()
     if (profile_settings) then return profile_settings end
-    local profile = self:profile()
+    local profile = BH.DB:profile()
     if ((not profile.settings) or (type(profile.settings) ~= 'table')) then profile.settings = {} end
     profile_settings = profile.settings
     return profile_settings
@@ -82,7 +82,7 @@ end
 
 function BH.DB:profile_vars()
     if (profile_vars) then return profile_vars end
-    local profile = self:profile()
+    local profile = BH.DB:profile()
     if ((not profile.vars) or (type(profile.vars) ~= 'table')) then profile.vars = {} end
     profile_vars = profile.vars
     return profile_vars

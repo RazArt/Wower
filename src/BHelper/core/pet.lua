@@ -18,13 +18,16 @@ function BH.pet:can_target_attack()
     if (BH.target:name() == 'Волдырный зомби') then return false end
     if ((BH.target:name() == 'Имирьярская повелительница льда') and
         (BH.target:aura('Арктический холод') > 0)) then return false end
+    if ((BH.target:name() == 'Король-лич') and (BH.target:aura('Беспощадность зимы') > 0)) then
+        return false
+    end
 
     return true
 end
 
-function BH.pet:has_control()
+function BH.pet:can_control()
     if (not BH.pet:exist()) then return false end
     if (not BH.pet:alive()) then return false end
     if (BH.pet:name() == 'Вепрь') then return false end
-    return BH.core.profile:get().vars.pet_control
+    return true
 end

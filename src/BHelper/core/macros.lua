@@ -17,5 +17,9 @@ end
 
 function BH.macros:clear() for i = 54, 1, -1 do DeleteMacro(i) end end
 
+function BH.macros:clear_icons()
+    -- for i = #icons, 1, -1 do icons[i] = nil end 
+end
+
 local function init() for i = 1, GetNumMacroIcons() do icons[i] = GetMacroIconInfo(i) end end
 init()

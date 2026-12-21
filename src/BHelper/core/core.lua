@@ -51,7 +51,7 @@ function BH.core:reload()
 
     BH.keybinds:rebind()
     BH.macros:clear()
-    BH.core:macros()
+    BH.core:create_general_macros()
 
     if (module.init) then module:init() end
     if (module.macros) then module:macros() end
@@ -66,15 +66,20 @@ function BH.core:reload()
     if (profile.settings.usable_equip) then BH.player:equip_set(profile.settings.usable_equip) end
 
     if (not profile.vars.pet_control) then profile.vars.pet_control = true end
+
+    BH.macros:clear_icons()
 end
 
 function BH.core:execute()
+    if ((not module) or (not profile) or (not action)) then return false end
     if (not BH.core:execution()) then return false end
     if (BH.core:cooldown()) then return false end
     if (BH.player:is_mounted()) then return false end
     if (not BH.player:has_control()) then return false end
 
-    if (BH.pet:has_control()) then BH.keybinds:show_pet((BH.pet:can_target_attack()) and 1 or 0) end
+    if ((BH.pet:can_control()) and (profile.vars.pet_control)) then
+        BH.keybinds:show_pet((BH.pet:can_target_attack()) and 1 or 0)
+    end
 
     if (BH.player:spell_is_targeting()) then BH.keybinds:show_click() end
 
@@ -192,7 +197,16 @@ function BH.core.action:set(name)
     return false
 end
 
-function BH.core:macros()
+function BH.core.action:execute(name, ...)
+    name = (name) and name:lower() or ''
+    if ((profile) and (rawget(profile, name))) then
+        profile[name](profile, ...)
+        return true
+    end
+    return false
+end
+
+function BH.core:create_general_macros()
     BH.macros:create('Start', '/targetlastenemy\n/startattack\n/bh start')
     BH.keybinds:bind_macro('Start', 'INSERT')
 

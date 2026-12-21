@@ -1,21 +1,23 @@
 local _, BH = ...
 
-function BH.player:GUID()
-    if (BH.player._GUID) then return BH.player._GUID end
-    BH.player._GUID = UnitGUID('player')
-    return BH.player._GUID
-end
+local name, GUID, class
 
 function BH.player:name()
-    if (BH.player._name) then return BH.player._name end
-    BH.player._name = UnitName('player')
-    return BH.player._name
+    if (name) then return name end
+    name = UnitName('player')
+    return name
+end
+
+function BH.player:GUID()
+    if (GUID) then return GUID end
+    GUID = UnitGUID('player')
+    return GUID
 end
 
 function BH.player:class()
-    if (BH.player._class) then return BH.player._class end
-    BH.player._class = select(2, UnitClass('player')):lower()
-    return BH.player._class
+    if (class) then return class end
+    class = select(2, UnitClass('player')):lower()
+    return class
 end
 
 function BH.player:spec() return (GetActiveTalentGroup()) or 1 end
