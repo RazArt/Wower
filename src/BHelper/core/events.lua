@@ -5,8 +5,8 @@ local events = CreateFrame('Frame')
 function BH.events:PLAYER_LOGIN()
     BH.core:reload()
 
-    BH.timers:create(0.5, function() BH.threat:update() end, 'threat_update', true)
-    BH.timers:create(BH.core:get_update_time(), function() BH.core:execute() end, 'main_execute', true)
+    BH.timers:create(BH.UPDATE_TIME, function() BH.threat:update() end, 'threat_update', true)
+    BH.timers:create(BH.UPDATE_TIME, function() BH.core:execute() end, 'main_execute', true)
 end
 
 function BH.events:SPELLS_CHANGED() BH.timers:create(1, function() BH.keybinds:bind_spells() end, 'spells_update') end

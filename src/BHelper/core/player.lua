@@ -1,6 +1,6 @@
 local _, BH = ...
 
-local name, GUID, class
+local name, guid, class
 
 function BH.player:name()
     if (name) then return name end
@@ -8,10 +8,10 @@ function BH.player:name()
     return name
 end
 
-function BH.player:GUID()
-    if (GUID) then return GUID end
-    GUID = UnitGUID('player')
-    return GUID
+function BH.player:guid()
+    if (guid) then return guid end
+    guid = UnitGUID('player')
+    return guid
 end
 
 function BH.player:class()
@@ -139,7 +139,7 @@ end
 local melee_spells = {}
 melee_spells['deathknight'] = 'Удар чумы'
 melee_spells['druid'] = 'Цапнуть'
-melee_spells['hunter'] = ''
+melee_spells['hunter'] = 'Укус мангуста'
 melee_spells['mage'] = ''
 melee_spells['paladin'] = ''
 melee_spells['priest'] = ''
@@ -235,8 +235,9 @@ function BH.player:has_safety_threat(limit)
     if (not BH.target:exist()) then return true end
     if (not BH.player:in_party_or_raid()) then return true end
     if (not BH.target:should_evade()) then return true end
-    if (BH.threat:get_tank_GUID() == BH.player:GUID()) then return false end
-    if ((BH.threat:get_DD_GUID() == BH.player:GUID()) and (BH.threat:get_DD_threat() >= limit)) then return false end
+    if (BH.threat:tank_guid() == BH.player:guid()) then return false end
+    if ((BH.threat:dd_guid() == BH.player:guid()) and (BH.threat:dd_threat_pct() >= limit)) then return false end
+    if (BH.threat:threat_difference() <= 100000) then return false end
     return true
 end
 
@@ -245,8 +246,9 @@ function BH.player:has_stable_threat(limit)
 
     if (not BH.target:exist()) then return true end
     if (not BH.player:in_party_or_raid()) then return true end
-    if (BH.threat:get_tank_GUID() ~= BH.player:GUID()) then return false end
-    if (BH.threat:get_DD_threat() >= limit) then return false end
+    if (BH.threat:tank_guid() ~= BH.player:guid()) then return false end
+    if (BH.threat:dd_threat_pct() >= limit) then return false end
+    if (BH.threat:threat_difference() <= 300000) then return false end
     return true
 end
 

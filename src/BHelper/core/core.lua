@@ -4,8 +4,6 @@ local module = nil
 local profile = nil
 local action = nil
 
-local update_time = 0.1
-local debug = true
 local execution = false
 local cooldown = false
 
@@ -20,7 +18,6 @@ end
 function BH.core:stop()
     execution = false
     cooldown = false
-
     if (profile.stop) then profile:stop() end
 end
 
@@ -30,7 +27,7 @@ function BH.core:reload()
         return false
     end
 
-    BH.DB:recache()
+    BH.db:recache()
 
     module = nil
     profile = nil
@@ -46,8 +43,8 @@ function BH.core:reload()
         return false
     end
 
-    profile.settings = BH.DB:profile_settings()
-    profile.vars = BH.DB:profile_vars()
+    profile.settings = BH.db:profile_settings()
+    profile.vars = BH.db:profile_vars()
 
     BH.keybinds:rebind()
     BH.macros:clear()
@@ -61,13 +58,13 @@ function BH.core:reload()
     if (profile.macros) then profile:macros() end
     if (profile.place) then profile:place() end
 
+    BH.macros:icons_clear()
+
     if (not profile.settings.type) then profile.settings.type = 'battle' end
     if ((profile.settings.type == 'battle') and (not profile.vars.silence)) then profile.vars.silence = false end
     if (profile.settings.usable_equip) then BH.player:equip_set(profile.settings.usable_equip) end
 
     if (not profile.vars.pet_control) then profile.vars.pet_control = true end
-
-    BH.macros:clear_icons()
 end
 
 function BH.core:execute()
@@ -122,19 +119,17 @@ function BH.core:add_cooldown(count)
     BH.timers:create(count, function() cooldown = false end, 'cooldown')
 end
 
-function BH.core:get_update_time() return update_time end
-
 function BH.core:execution() return execution end
 
 function BH.core:cooldown() return cooldown end
 
 function BH.core:combat() return (UnitAffectingCombat('player')) and true or false end
 
-function BH.core:print(...) if (debug) then print('\124cffff00ffBHelper\124r', '->', ...) end end
+function BH.core:print(...) if (BH.DEBUG) then print('\124cffff00ffBHelper\124r', '->', ...) end end
 
 function BH.core.module:get()
     if (module) then return module end
-    local name = BH.DB:module_name()
+    local name = BH.db:module_name()
     if (BH.core.module:exist(name)) then
         BH.core:print('load module -> ', name)
         module = BH.modules[name]
@@ -146,7 +141,7 @@ function BH.core.module:set(name)
     name = (name) and name:lower() or BH.player:class()
     if (BH.core.module:exist(name)) then
         BH.core:print('set module -> ', name)
-        BH.DB:module_name(name)
+        BH.db:module_name(name)
         BH.core:reload()
         return true
     end
@@ -161,7 +156,7 @@ end
 
 function BH.core.profile:get()
     if (profile) then return profile end
-    local name = BH.DB:profile_name()
+    local name = BH.db:profile_name()
     if (BH.core.profile:exist(name)) then
         BH.core:print('load profile -> ', name)
         profile = module[name]
@@ -173,7 +168,7 @@ function BH.core.profile:set(name)
     name = (name) and name:lower() or 'default'
     if (BH.core.profile:exist(name)) then
         BH.core:print('set profile -> ', name)
-        BH.DB:profile_name(name)
+        BH.db:profile_name(name)
         BH.core:reload()
         return true
     end

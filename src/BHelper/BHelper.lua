@@ -1,8 +1,11 @@
 local _, BH = ...
 
+BH.UPDATE_TIME = 0.1
+BH.DEBUG = true
+
 BH.core = {module = {}, profile = {}, action = {}}
 BH.auras = {}
-BH.DB = {}
+BH.db = {}
 BH.events = {}
 BH.icons = {}
 BH.keybinds = {}

@@ -1,16 +1,16 @@
 local _, BH = ...
 
-local exists, name, GUID, ID, is_player, is_boss, should_evade
+local exists, name, guid, id, is_player, is_boss, should_evade
 
 function BH.target:reload()
     exists = (UnitExists('target')) and true or false
 
     name = (UnitName('target')) and (UnitName('target'):lower()) or ''
 
-    GUID = (UnitGUID('target')) or ''
+    guid = (UnitGUID('target')) or ''
 
-    ID = 0
-    if ((GUID ~= '') and (tonumber(GUID:sub(5, 5), 16) % 8 == 3)) then ID = tonumber(GUID:sub(-10, -7), 16) end
+    id = 0
+    if ((guid ~= '') and (tonumber(guid:sub(5, 5), 16) % 8 == 3)) then id = tonumber(guid:sub(-10, -7), 16) end
 
     is_player = (UnitIsPlayer('target')) and true or false
 
@@ -26,9 +26,9 @@ function BH.target:exist() return exists end
 
 function BH.target:name() return name end
 
-function BH.target:GUID() return GUID end
+function BH.target:guid() return guid end
 
-function BH.target:ID() return ID end
+function BH.target:id() return id end
 
 function BH.target:alive() return (not UnitIsDeadOrGhost('target')) and true or false end
 

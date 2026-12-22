@@ -1,6 +1,6 @@
 local _, BH = ...
 
-function BH.pet:GUID() return UnitGUID('pet') or nil end
+function BH.pet:guid() return UnitGUID('pet') or nil end
 
 function BH.pet:exist() return (UnitExists('pet')) and true or false end
 

@@ -106,9 +106,9 @@ while True:
         if (keyboard.is_pressed(56)): continue
         if (keyboard.is_pressed(29)): continue
 
-        key_send(16)
-        key_send(17)
-        key_send(18)
+        # key_send(16)
+        # key_send(17)
+        # key_send(18)
 
         pixels = get_pixels_color()
 

@@ -63,7 +63,7 @@ local function show(num, r, g, b)
     base_frame.frame[num].texture:SetTexture((r or 0) / 255, (g or 0) / 255, (b or 0) / 255)
     base_frame.frame[num]:Show()
 
-    BH.timers:create(BH.core:get_update_time(), function() base_frame.frame[num]:Hide() end, 'keybinds_hide_' .. num)
+    BH.timers:create(BH.UPDATE_TIME, function() base_frame.frame[num]:Hide() end, 'keybinds_hide_' .. num)
     return true
 end
 
