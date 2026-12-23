@@ -1,7 +1,9 @@
 local _, BH = ...
 
+local MAX_POOL_SIZE = 200
+local DEFAULT_TAG = 'default'
+
 local pools = {}
-local max_pool_size = 200
 
 local function get_pool(tag)
     if (not pools[tag]) then
@@ -12,7 +14,7 @@ local function get_pool(tag)
 end
 
 function BH.pool:fetch(tag)
-    tag = tag or 'default'
+    tag = tag or DEFAULT_TAG
 
     local pool = get_pool(tag)
 
@@ -28,12 +30,12 @@ function BH.pool:fetch(tag)
 end
 
 function BH.pool:release(obj, tag, no_clear)
-    tag = tag or 'default'
+    tag = tag or DEFAULT_TAG
 
     local pool = get_pool(tag)
 
     local length = pool[0] + 1
-    if length > max_pool_size then return false end
+    if length > MAX_POOL_SIZE then return false end
 
     if (not no_clear) then
         setmetatable(obj, nil)

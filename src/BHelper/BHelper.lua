@@ -6,6 +6,7 @@ BH.DEBUG = true
 BH.core = {module = {}, profile = {}, action = {}}
 BH.auras = {}
 BH.db = {}
+BH.debug = {}
 BH.events = {}
 BH.icons = {}
 BH.keybinds = {}

@@ -156,9 +156,14 @@ function BH.modules.deathknight.default:rotation()
     -- end
 
     if ((not multiple_attack) and ((not BH.player:has_stable_threat()) or (self.opener))) then
-        if ((BH.target:is_boss()) and (BH.player:spell_cooldown('Ледяное прикосновение') > 3) and
-            (BH.player:can_cast('Усиление рунического оружия'))) then
-            return BH.keybinds:show_spell('Усиление рунического оружия')
+        if ((BH.target:is_boss()) and (BH.player:spell_cooldown('Ледяное прикосновение') > 3)) then
+            if ((BH.player:can_cast('Кровоотвод'))) then
+                return BH.keybinds:show_spell('Кровоотвод')
+            end
+
+            if ((BH.player:can_cast('Усиление рунического оружия'))) then
+                return BH.keybinds:show_spell('Усиление рунического оружия')
+            end
         end
 
         if (BH.player:can_cast_on_enemy('Ледяное прикосновение')) then

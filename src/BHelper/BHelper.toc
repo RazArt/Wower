@@ -8,7 +8,8 @@ BHelper.lua
 core\pool.lua
 core\core.lua
 core\events.lua
-core\DB.lua
+core\db.lua
+core\debug.lua
 core\timers.lua
 core\auras.lua
 core\keybinds.lua
