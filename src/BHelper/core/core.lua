@@ -60,6 +60,8 @@ function BH.core:reload()
 
     BH.macros:icons_clear()
 
+    if (profile.pull) then BH.timers:register_callback('dbm_pull', function(_, time) profile:pull(time) end) end
+
     if (not profile.settings.type) then profile.settings.type = 'battle' end
     if ((profile.settings.type == 'battle') and (not profile.vars.silence)) then profile.vars.silence = false end
     if (profile.settings.usable_equip) then BH.player:equip_set(profile.settings.usable_equip) end

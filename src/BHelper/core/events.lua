@@ -46,7 +46,7 @@ function BH.events:CHAT_MSG_ADDON(...)
     local addon, message = ...
     if (addon == 'DBMv4-Pizza') then
         local time, name = strsplit("\t", message)
-        if (name == DBM_CORE_L.TIMER_PULL) then BH.timers:create(time, _, 'DBM_pull') end
+        if (name == DBM_CORE_L.TIMER_PULL) then BH.timers:create(time, _, 'dbm_pull') end
     end
 end
 

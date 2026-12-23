@@ -13,9 +13,6 @@ function BH.modules.druid.default:init()
     BH.keybinds:bind_macro('Reform', 'BUTTON5')
 
     self:register_event('UI_ERROR_MESSAGE')
-
-    -- print(BH.timers:register_callback('DBM_pull', function(name, time) print(time) end))
-    BH.timers:register_callback('DBM_pull', function(name, time) BH.modules.druid.default:DBM_pull(time) end)
 end
 
 function BH.modules.druid.default:macros()
@@ -324,8 +321,10 @@ function BH.modules.druid.default:spell_cast_succeeded(spellName)
     if (spellName == 'Дикий рев') then opener = false end
 end
 
-function BH.modules.druid.default:DBM_pull(time)
-    if (time == 10) then print('Kast DAR') end
-    if (time == 4) then print('Kast OGON') end
-    if (time == 2) then print('Kast FF') end
+function BH.modules.druid.default:pull(time)
+    if (time == 10) then return BH.keybinds:show_assist_spell('Дар дикой природы') end
+    if (time == 6) then return BH.keybinds:show_assist_spell('Омоложение') end
+    if (time == 4) then return BH.keybinds:show_assist_spell('Облик кошки') end
+    if (time == 3) then return BH.keybinds:show_assist_macro('Target') end
+    if (time == 0) then return BH.keybinds:show_assist_spell('Волшебный огонь (зверь)') end
 end

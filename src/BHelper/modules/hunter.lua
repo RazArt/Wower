@@ -94,7 +94,7 @@ function BH.modules.hunter.default:execute()
     end
 
     if (BH.player:can_cast('Команда "Взять!"')) then
-        return BH.keybinds:show_help_spell('Команда "Взять!"')
+        return BH.keybinds:show_additional_spell('Команда "Взять!"')
     end
 end
 

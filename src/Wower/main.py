@@ -115,12 +115,14 @@ while True:
         if ((not runing) and (check_keys())): send_start()
         if ((runing) and (not check_keys())): send_stop()
 
-        if (not check_keys()): continue
         if (pixels[0] != (31, 11, 12)): continue
 
-        if ((pixels[1][0] == 56) and (pixels[1][1] == 1)): key_send(36)
-        if (pixels[2][0] == 56): click_send()
-        for i in range(1, pixels_count):
+        if (pixels[1][0] == 44): key_send_with_modifier(pixels[1][1], pixels[1][2])
+
+        if (not check_keys()): continue
+        if ((pixels[2][0] == 56) and (pixels[2][1] == 1)): key_send(36)
+        if (pixels[3][0] == 56): click_send()
+        for i in range(4, pixels_count):
             if (pixels[i][0] == 44): key_send_with_modifier(pixels[i][1], pixels[i][2])
     finally:
         sleep(0.1)

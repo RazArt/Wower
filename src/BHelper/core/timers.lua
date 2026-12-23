@@ -3,15 +3,36 @@ local _, BH = ...
 local timers = {}
 local callbacks = {}
 
-local function fire_events(name, time) for i = #callbacks[name], 1, -1 do pcall(callbacks[name][i], name, time) end end
+local function fire_events(timer, time) for i = #callbacks[timer], 1, -1 do pcall(callbacks[timer][i], timer, time) end end
 
-function BH.timers:register_callback(name, func)
-    name = ((name) and (type(name) == 'string')) and name:lower() or ''
-    if ((not name) or (type(func) ~= 'function')) then return false end
+function BH.timers:is_callback_registered(timer, func)
+    timer = timer:lower()
 
-    callbacks[name] = callbacks[name] or {}
-    table.insert(callbacks[name], func)
+    if (not callbacks[timer]) then return false end
+    for i = #callbacks[timer], 1, -1 do if (callbacks[timer][i] == func) then return true end end
+    return false
+end
+
+function BH.timers:register_callback(timer, func)
+    timer = timer:lower()
+
+    callbacks[timer] = callbacks[timer] or {}
+    table.insert(callbacks[timer], func)
+
     return true
+end
+
+function BH.timers:unregister_callback(timer, func)
+    timer = timer:lower()
+
+    if (not callbacks[timer]) then return false end
+    for i = #callbacks[timer], 1, -1 do
+        if (callbacks[timer][i] == func) then
+            table.remove(callbacks[timer], i)
+            return true
+        end
+    end
+    return false
 end
 
 local function update(elapsed)
@@ -19,13 +40,9 @@ local function update(elapsed)
         local previous_time = math.floor(timers[i].time)
         timers[i].time = timers[i].time - elapsed
 
-        -- print(#callbacks[timers[i].name])
-        -- if (callbacks[timers[i].name]) then
-        --     print((previous_time ~= math.floor(timers[i].time)), (previous_time ~= timers[i].count))
-        -- end
-
-        if ((callbacks[timers[i].name]) and (previous_time ~= math.floor(timers[i].time)) and
-            (previous_time ~= timers[i].count)) then fire_events(timers[i].name, previous_time) end
+        if ((previous_time ~= math.floor(timers[i].time) and (callbacks[timers[i].name]))) then
+            fire_events(timers[i].name, previous_time)
+        end
 
         if timers[i].time <= 0 then
             local func = timers[i].func
@@ -39,10 +56,20 @@ local function update(elapsed)
     end
 end
 
-function BH.timers:delete(timer)
-    local index = nil
+function BH.timers:create(count, func, name, repeating)
+    if (name) then BH.timers:delete(name) end
 
-    if (not timer) then return false end
+    local timer = BH.pool:fetch('timer')
+    timer.name = name:lower()
+    timer.time = count
+    timer.count = count
+    if ((func) and (type(func) == 'function')) then timer.func = func end
+    timer.repeating = repeating
+    timers[#timers + 1] = timer
+end
+
+function BH.timers:delete(timer)
+    local index
 
     if (type(timer) == 'string') then
         timer = timer:lower()
@@ -56,20 +83,7 @@ function BH.timers:delete(timer)
 
     BH.pool:release(timers[index], 'timer')
     table.remove(timers, index)
-end
-
-function BH.timers:create(count, func, name, repeating)
-    name = ((name) and (type(name) == 'string')) and name:lower()
-
-    if (name) then BH.timers:delete(name) end
-
-    local timer = BH.pool:fetch('timer')
-    timer.name = name
-    timer.time = count
-    timer.count = count
-    if ((func) and (type(func) == 'function')) then timer.func = func end
-    timer.repeating = repeating
-    timers[#timers + 1] = timer
+    return true
 end
 
 local function init()

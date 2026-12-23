@@ -19,7 +19,7 @@ function BH.db:recache()
 end
 
 local function correct_name(name)
-    return ((name) and (type(name) == 'string') and (string.match(name, "%a+") == name) and (string.len(name) <= 20))
+    return ((name) and (type(name) == 'string') and (name:match('[%w_]+') == name) and (name:len() <= 20))
 end
 
 local function table_check(obj) return ((obj) and (type(obj) == 'table')) end
@@ -37,7 +37,7 @@ end
 function BH.db:module_name(name)
     local db = get_db()
 
-    if ((name) and (correct_name(name))) then
+    if (correct_name(name)) then
         name = name:lower()
         db.module_name = name
         module_name = name
@@ -51,7 +51,7 @@ end
 function BH.db:profile_name(name)
     local db = get_db()
 
-    if ((name) and (correct_name(name))) then
+    if (correct_name(name)) then
         name = name:lower()
         db.profile_name = name
         profile_name = name
@@ -84,6 +84,7 @@ function BH.db:profile_settings()
     local profile = get_profile()
     if (not table_check(profile.settings)) then profile.settings = {} end
     profile_settings = profile.settings
+
     return profile_settings
 end
 
@@ -93,5 +94,6 @@ function BH.db:profile_vars()
     local profile = get_profile()
     if (not table_check(profile.vars)) then profile.vars = {} end
     profile_vars = profile.vars
+
     return profile_vars
 end

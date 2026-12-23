@@ -99,7 +99,7 @@ function BH.modules.warrior.default:rotation()
     if ((BH.player:health_on_percent() < 40) and (BH.player:spell_cooldown('Глухая оборона') == 0)) then
         if ((not BH.player:form('Оборонительная стойка')) and
             (BH.player:can_cast('Оборонительная стойка'))) then
-            return BH.keybinds:show_help_spell('Оборонительная стойка')
+            return BH.keybinds:show_additional_spell('Оборонительная стойка')
         end
         if (not BH.player:is_equipped_type('Щиты')) then BH.player:equip_set('TANK') end
         return BH.keybinds:show_spell('Глухая оборона')
@@ -107,7 +107,7 @@ function BH.modules.warrior.default:rotation()
 
     if ((BH.target:me_on_target()) and (BH.player:spell_cooldown('Возмездие') == 0)) then
         if ((not BH.player:form('Боевая стойка')) and (BH.player:can_cast('Боевая стойка'))) then
-            return BH.keybinds:show_help_spell('Боевая стойка')
+            return BH.keybinds:show_additional_spell('Боевая стойка')
         end
         return BH.keybinds:show_spell('Возмездие')
     end
@@ -275,7 +275,7 @@ function BH.modules.warrior.proto:rotation()
 
     if ((not BH.player:form('Оборонительная стойка')) and
         (BH.player:can_cast('Оборонительная стойка'))) then
-        return BH.keybinds:show_help_spell('Оборонительная стойка')
+        return BH.keybinds:show_additional_spell('Оборонительная стойка')
     end
 
     if ((BH.player:health_on_percent() < 10) and BH.player:can_cast('Глухая оборона')) then
